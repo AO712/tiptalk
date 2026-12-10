@@ -1,7 +1,7 @@
 # Phase 00 — Implementation summary
 
 Date: 2026-12-11
-Base commit: `aa24c24` (docs) · Phase commit: `e60558d` · Review follow-up: pending commit
+Base commit: `aa24c24` (docs) · Phase commit: `e60558d` · Review follow-up: `6ee87f7`
 
 ## What shipped
 
