@@ -1,0 +1,72 @@
+# Roadmap
+
+## Current state (2026-12-11)
+
+Brownfield adoption of pstack into a working Expo scaffold.
+
+- Expo SDK **58.1.2**, React Native **0.88.2**, React **19.3.0**; TypeScript strict already enabled.
+- Expo Router at `app/` (moved from `src/app/` in uncommitted work); `src/` currently empty of routes.
+- NativeWind **4.2.7** partially wired: babel/metro/tailwind config and `global.css` exist, but `global.css` is not imported and no screen uses `className`.
+- Later-phase packages installed ahead of need (TanStack Query, Zustand, RHF, Zod, date-fns, lucide, image-picker, notifications, haptics, file-system).
+- No ESLint, no Prettier, no env handling, no `.env.example`, no CI, no tests, no Supabase project.
+- No Android SDK or iOS simulator on this machine (Windows); device checks limited to Metro/web/Expo Go where available.
+
+The Phase 00 spec records the foundation gap; phases 01–07 are the forward product map. No product features are implemented until Phase 00 closes.
+
+## Phases
+
+| Phase | Name | Status | In MVP | Spec |
+|---|---|---|---|---|
+| 00 | Project foundation | planned | yes | [specs/00-foundation.md](specs/00-foundation.md) |
+| 01 | Data model & access rules | planned | yes | [specs/01-data-model.md](specs/01-data-model.md) |
+| 02 | Authentication | planned | yes | [specs/02-auth.md](specs/02-auth.md) |
+| 03 | Public browsing | planned | yes | [specs/03-browsing.md](specs/03-browsing.md) |
+| 04 | Authoring tips & guides | planned | yes | [specs/04-authoring.md](specs/04-authoring.md) |
+| 05 | Likes & bookmarks | planned | yes | [specs/05-engagement.md](specs/05-engagement.md) |
+| 06 | Profile & my content | planned | yes | [specs/06-profile.md](specs/06-profile.md) |
+| 07 | Hardening & release | planned | no | [specs/07-hardening.md](specs/07-hardening.md) |
+
+## MVP boundary
+
+**Phases 00–06.** A Visitor can browse and read; a Member can join, publish a Tip or Guide, like, bookmark, and manage their own content. Phase 07 (observability, E2E, store readiness, performance) is post-MVP.
+
+## Dependency shape
+
+```
+00 → 01 → 02 → 04 → 06
+        ↘ 03 → 05 ↗
+```
+
+- 03 needs only 01 (no auth), so browsing can build alongside 02.
+- 04, 05, and 06 are independent of each other once 02/03 land; they can run in a parallel wave when their Surfaces stay disjoint.
+
+## Deferred dependencies
+
+Removed as part of Phase 00 to honor "no anticipated dependencies"; reinstall per phase with `npx expo install` (or `npm install` for pure-JS packages) when the phase that needs them starts.
+
+| Package | Needed by |
+|---|---|
+| `@tanstack/react-query` | 03 |
+| `zustand` | only if a phase proves it needs client global state (not planned) |
+| `react-hook-form`, `@hookform/resolvers`, `zod` | 04 |
+| `lucide-react-native` | 03 |
+| `date-fns` | 03 (relative timestamps) |
+| `expo-image-picker` | 04, if image upload is confirmed |
+| `expo-notifications` | unplanned |
+| `expo-haptics` | 05, optional polish |
+| `expo-file-system` | 04, if image upload is confirmed |
+| `expo-device` | unplanned |
+
+## Open product questions
+
+Carried as `[OPEN: ...]` markers in the phase specs and raised when that phase starts:
+
+- Auth method (email/password vs magic link vs OAuth) — Phase 02.
+- Feed ordering (newest-first recommended) — Phase 03.
+- Images on tips/guides in the MVP — Phase 04.
+- Drafts before publishing — Phase 04.
+- Public profiles (viewing other Members) — Phase 06.
+
+## Unplanned ideas
+
+Search, comments, following, push notifications, moderation tooling, tags, trending. Parked; not spec'd.

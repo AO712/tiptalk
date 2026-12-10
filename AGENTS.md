@@ -1,5 +1,9 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## pstack workflow
+
+This project uses pstack. Read **[CLAUDE.md](./CLAUDE.md)** for the stack, structure, styling tokens, commands, and standing rules — it is the single source of truth. Start every session with `/ps-resume`; plan from `ROADMAP.md` and `specs/`, and do not build outside the active phase without approval.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
@@ -25,7 +29,7 @@ Run lint and typecheck before declaring any task done.
 
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
+- Use **Expo Router** for all navigation. Routes live in `app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, data access) outside `app/`, in `src/` (`src/components/ui`, `src/features/*`, `src/lib`). The `@/*` alias maps to `src/*`. See `CLAUDE.md` for the full layout.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
