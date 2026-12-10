@@ -1,56 +1,65 @@
-# Welcome to your Expo app 👋
+# Tip Talk
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+> Small tips. Big difference.
 
-## Get started
+A community mobile app for sharing practical tips and step-by-step guides. Anyone can browse; publishing, liking, and bookmarking require an account. Built with Expo + React Native and backed by Supabase.
 
-1. Install dependencies
+## Prerequisites
 
-   ```bash
-   npm install
-   ```
+- Node.js 20+ (22 recommended)
+- npm (the repo commits `package-lock.json`)
+- Expo Go on a device, or a development build, for native verification
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Setup
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env.local   # optional for Phase 0; required once Supabase is used
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Fill `.env.local` with your Supabase project URL and anon key. Without them the app still boots — only code that calls Supabase throws, with a readable message. See [docs/supabase.md](./docs/supabase.md).
 
-### Other setup steps
+## Run
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npm start          # Metro dev server (press w for web, a for Android)
+npm run web        # start in the browser
+npm run android    # start on an Android device/emulator
+npm run ios        # start on an iOS simulator (macOS only)
+```
 
-## Learn more
+## Checks
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npm run lint           # ESLint, zero warnings allowed
+npm run typecheck      # tsc --noEmit (strict)
+npm run format:check   # Prettier check
+npm run format         # Prettier write
+npx expo-doctor        # dependency/config health
+npx expo export --platform web   # bundle smoke test
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+CI runs lint, typecheck, `expo-doctor`, and the web export on every push and pull request to `main`.
 
-## Join the community
+## Structure
 
-Join our community of developers creating universal apps.
+```
+app/                    routes only — thin screens
+src/
+  components/ui/        shared primitives (Screen, AppText…)
+  features/<feature>/   components, hooks, data access, types per feature
+  lib/                  infrastructure (Supabase client, cn helper)
+  config/               typed environment access
+specs/                  phase contracts (pstack)
+docs/                   ADRs, Supabase notes, phase summaries
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Conventions — styling tokens, dependency policy, security rules — live in [CLAUDE.md](./CLAUDE.md). This project uses pstack: read [ROADMAP.md](./ROADMAP.md) and the active spec before building, and start sessions with `/ps-resume`.
+
+## Supabase
+
+Project creation, environment keys, local CLI usage, and the RLS rule are documented in [docs/supabase.md](./docs/supabase.md). The client scaffold lives in `src/lib/supabase/client.ts`; schema and policies arrive in Phase 01.
+
+## License
+
+MIT — see [LICENSE](./LICENSE).
