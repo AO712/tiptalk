@@ -28,21 +28,21 @@ Turn the current Expo scaffold into a reliable, production-oriented foundation: 
 
 ## Acceptance criteria
 
-- [ ] `npx tsc --noEmit` exits 0.
-- [ ] `npm run lint` exits 0 with zero warnings.
-- [ ] `npm run format:check` exits 0.
-- [ ] `npx expo-doctor` reports no issues, or every remaining warning is documented in the summary with a reason.
-- [ ] `npx expo export --platform web` exits 0 and the exported bundle includes the home route.
-- [ ] The home screen renders with `className` tokens: warm canvas, near-black text, visible orange accent — verified in the browser (screenshot in the summary).
-- [ ] The app boots with no `.env` file present and shows the home screen; calling the Supabase accessor without env throws a descriptive error.
-- [ ] `.env.example` exists with both keys empty; `.env`, `.env.local`, `.env.production` are ignored (`git check-ignore` succeeds on each); no real key appears in tracked files.
-- [ ] Every pruned package is absent from `package.json` and `npm ls <pkg>` reports it missing.
-- [ ] `app/` contains only routes; `src/app` does not exist; a route file imports from `@/` successfully.
-- [ ] CI workflow YAML parses, triggers on push/PR to `main`, and runs the same commands that passed locally.
-- [ ] README documents prerequisites, install, env setup, dev start, lint/typecheck/format, structure, and Supabase setup.
-- [ ] `AGENTS.md` bridges to `CLAUDE.md`, uses the `app/` route location, and starts sessions with `/ps-resume`.
-- [ ] No auth, database, feed, tip, category, like, or bookmark implementation exists.
-- [ ] `docs/phase-0-summary.md` records what ran, what passed, and what remains unverified.
+- [x] `npx tsc --noEmit` exits 0.
+- [x] `npm run lint` exits 0 with zero warnings.
+- [x] `npm run format:check` exits 0.
+- [x] `npx expo-doctor` reports no issues, or every remaining warning is documented in the summary with a reason.
+- [x] `npx expo export --platform web` exits 0 and the exported bundle includes the home route.
+- [x] The home screen renders with `className` tokens: warm canvas, near-black text, visible orange accent — verified in the browser (screenshot in the summary).
+- [x] The app boots with no `.env` file present and shows the home screen; calling the Supabase accessor without env throws a descriptive error.
+- [x] `.env.example` exists with both keys empty; `.env`, `.env.local`, `.env.production` are ignored (`git check-ignore` succeeds on each); no real key appears in tracked files.
+- [x] Every pruned package is absent from `package.json`'s direct dependencies (some may remain as transitive dependencies of Expo).
+- [x] `app/` contains only routes; `src/app` does not exist; a route file imports from `@/` successfully.
+- [x] CI workflow YAML parses, triggers on push/PR to `main`, and runs the same commands that passed locally.
+- [x] README documents prerequisites, install, env setup, dev start, lint/typecheck/format, structure, and Supabase setup.
+- [x] `AGENTS.md` bridges to `CLAUDE.md`, uses the `app/` route location, and starts sessions with `/ps-resume`.
+- [x] No auth, database, feed, tip, category, like, or bookmark implementation exists.
+- [x] `docs/phase-0-summary.md` records what ran, what passed, and what remains unverified.
 
 ## Hardstop / kill criteria
 

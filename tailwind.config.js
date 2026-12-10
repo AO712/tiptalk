@@ -7,6 +7,8 @@ module.exports = {
   darkMode: "class",
   theme: {
     extend: {
+      // Type scale and spacing use Tailwind's defaults; add named sizes here
+      // only when a screen needs something the defaults cannot express.
       colors: {
         canvas: "#FAF7F2",
         surface: "#FFFFFF",
@@ -19,10 +21,6 @@ module.exports = {
           soft: "#FFE9DC",
         },
         border: "#E7DFD6",
-      },
-      borderRadius: {
-        xl: "1rem",
-        "2xl": "1.5rem",
       },
     },
   },

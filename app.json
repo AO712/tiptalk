@@ -6,14 +6,12 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "tiptalk",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "backgroundColor": "#FAF7F2",
     "ios": {
-      "icon": "./assets/expo.icon",
-      "userInterfaceStyle": "light"
+      "icon": "./assets/expo.icon"
     },
     "android": {
-      "userInterfaceStyle": "light",
       "adaptiveIcon": {
         "backgroundColor": "#FAF7F2",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

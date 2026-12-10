@@ -29,7 +29,7 @@ app/                    # routes only — thin screens, no business logic
 src/
   components/ui/        # shared presentational primitives (variant props, className)
   features/<feature>/   # feature modules: components, hooks, data access, types
-  lib/                  # infrastructure: supabase client, env, monitoring
+  lib/                  # infrastructure: Supabase client, monitoring
   config/               # typed config/env accessors
 assets/                 # icons, images
 docs/                   # dump, ADRs, summaries

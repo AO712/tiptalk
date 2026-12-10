@@ -11,9 +11,6 @@ export default function Index() {
       <AppText variant="subtitle" className="mt-3">
         Small tips. Big difference.
       </AppText>
-      <AppText variant="caption" className="mt-10">
-        Foundation build. Product features land next.
-      </AppText>
     </Screen>
   );
 }

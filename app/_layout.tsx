@@ -8,13 +8,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          // Keep in sync with the `canvas` token in tailwind.config.js.
-          contentStyle: { backgroundColor: "#FAF7F2" },
-        }}
-      />
+      <Stack screenOptions={{ headerShown: false }} />
     </SafeAreaProvider>
   );
 }

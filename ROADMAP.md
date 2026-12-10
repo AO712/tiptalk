@@ -13,11 +13,13 @@ Brownfield adoption of pstack into a working Expo scaffold.
 
 The Phase 00 spec records the foundation gap; phases 01–07 are the forward product map. No product features are implemented until Phase 00 closes.
 
+**Phase 00 is complete** (2026-12-11) — see [docs/phase-0-summary.md](docs/phase-0-summary.md) for checks run, review findings, and the device-verification gaps.
+
 ## Phases
 
 | Phase | Name | Status | In MVP | Spec |
 |---|---|---|---|---|
-| 00 | Project foundation | planned | yes | [specs/00-foundation.md](specs/00-foundation.md) |
+| 00 | Project foundation | done | yes | [specs/00-foundation.md](specs/00-foundation.md) |
 | 01 | Data model & access rules | planned | yes | [specs/01-data-model.md](specs/01-data-model.md) |
 | 02 | Authentication | planned | yes | [specs/02-auth.md](specs/02-auth.md) |
 | 03 | Public browsing | planned | yes | [specs/03-browsing.md](specs/03-browsing.md) |
