@@ -75,7 +75,7 @@ Git is installed at `C:\Program Files\Git\cmd` on this machine; add it to PATH i
 
 ## Testing baseline
 
-The data layer has executable policy tests: **5 files, 77 assertions** — visitor access, member ownership, constraints/cascades, and the profile trigger (`npm run test:db`). Phase 02 adds Jest + RNTL for the app. Until then, "done" means lint, typecheck, `test:db` where the database changed, and the bundle checks actually ran and passed — never claimed.
+The data layer has executable policy tests: **5 files, 83 assertions** — schema, visitor access, member ownership, constraints/cascades, and the profile trigger (`npm run test:db`). Phase 02 adds Jest + RNTL for the app. Until then, "done" means lint, typecheck, `test:db` where the database changed, and the bundle checks actually ran and passed — never claimed.
 
 ## Capabilities
 

@@ -7,22 +7,11 @@
  * The seed is idempotent; this script makes re-running it a one-liner.
  */
 import { readFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 import pg from "pg";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-
-async function readDbUrl() {
-  if (process.env.SUPABASE_DB_URL) return process.env.SUPABASE_DB_URL;
-
-  const text = await readFile(join(root, ".env.supabase.local"), "utf8").catch(() => "");
-  const match = text.match(/^\s*SUPABASE_DB_URL\s*=\s*(.+)$/m);
-  if (match) return match[1].trim().replace(/^["']|["']$/g, "");
-
-  throw new Error("SUPABASE_DB_URL is not set (expected in .env.supabase.local).");
-}
+import { readDbUrl, root } from "./db-url.mjs";
 
 const client = new pg.Client({
   connectionString: await readDbUrl(),

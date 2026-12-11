@@ -56,7 +56,7 @@ The spec's `npx supabase db reset` / `npx supabase test db` loop assumes Docker.
 - `supabase test db --remote` fails with `DockerRunError` (the CLI still needs a container to run `pg_prove`).
 - `supabase db reset` only targets a local database.
 
-Instead, `scripts/db-test.mjs` (`npm run test:db`) connects with `pg`, creates and populates the `tests`/`pgtap` helpers, runs the same SQL files from `supabase/tests/database/`, parses the TAP output, and rolls back. `pg` is a devDependency; pgTAP and a `tests` schema are installed in the hosted database.
+Instead, `scripts/db-test.mjs` (`npm run test:db`) connects with `pg`, creates and populates the `tests`/`pgtap` helpers, runs the same SQL files from `supabase/tests/database/`, parses the TAP output (including plan counts), and rolls back. `pg` is a devDependency; pgTAP and a `tests` schema are installed in the hosted database and persist between runs. The `tests` schema is revoked from `anon`/`authenticated`, so it is server-side only.
 
 ## Schema
 
@@ -78,13 +78,13 @@ RLS is enabled on every table. Grants are written out explicitly in `20261211090
 | Table | `anon` | `authenticated` |
 |---|---|---|
 | `categories` | `select` all | `select` all |
-| `profiles` | `select` all | `select` all, `update` own |
+| `profiles` | `select` all | `select` all; `update (display_name, avatar_url)` own row |
 | `tips` | `select` all | `select` all, `insert/update/delete` own |
-| `guide_steps` | `select` all | `select` all, `insert/update/delete` through an owned tip |
+| `guide_steps` | `select` all | `select` all, `insert/update/delete` through an owned **Guide** |
 | `tip_likes` | none | `select/insert/delete` own |
 | `bookmarks` | none | `select/insert/delete` own |
 
-"A Member sees and manages their own reactions only." No cross-member writes; no reading another Member's bookmarks or likes. `tip_likes` and `bookmarks` are private, so public like counts need a `security definer` view — deferred to Phase 03 (tracked in ROADMAP).
+"A Member sees and manages their own reactions only." No cross-member writes; no reading another Member's bookmarks or likes. Steps may only be attached to rows whose `kind = 'guide'`. Profile updates are column-level, so `created_at`/`updated_at` cannot be rewritten through the API. `tip_likes` and `bookmarks` are private, so public like counts need a `security definer` view — deferred to Phase 03 (tracked in ROADMAP).
 
 Never weaken RLS to unblock a feature — fix the policy or change the design.
 
@@ -96,6 +96,8 @@ Never weaken RLS to unblock a feature — fix the policy or change the design.
 maya@tiptalk.test / noah@tiptalk.test — password: tiptalk-demo
 ```
 
-Five tips/guides, six guide steps, three likes, one bookmark. Everything is `on conflict do nothing`, so re-running is harmless.
+Five tips/guides, six guide steps, three likes, one bookmark. Everything is upserted by id, so re-running restores the demo content.
+
+The accounts use a known password and are **development-only**. The project ref is public, but the publishable key is not committed; even so, remove or rotate these accounts before any production build — tracked as a Phase 07 release gate in ROADMAP.md.
 
 `supabase db push --include-seed` only seeds while it is applying migrations; on an already-migrated database it reports "up to date" and skips the seed. Use `npm run db:seed` for seed-only changes.

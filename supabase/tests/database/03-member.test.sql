@@ -1,7 +1,7 @@
 -- Member rules: write your own rows, never another member's.
 begin;
 
-select plan(17);
+select plan(21);
 
 select tests.create_member('11111111-1111-1111-1111-111111111111', 'Ada Member');
 select tests.create_member('22222222-2222-2222-2222-222222222222', 'Bo Rival');
@@ -43,10 +43,27 @@ select is(
   'member updates their own tip'
 );
 
+select throws_ok(
+  $$update public.tips
+       set author_id = '22222222-2222-2222-2222-222222222222'
+     where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'$$,
+  '42501',
+  null,
+  'member cannot transfer ownership of their tip'
+);
+
 select lives_ok(
   $$insert into public.guide_steps (tip_id, position, body)
     values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 1, 'Plug it in.')$$,
   'member adds a step to their own guide'
+);
+
+select throws_ok(
+  $$insert into public.guide_steps (tip_id, position, body)
+    values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 1, 'Not a guide.')$$,
+  '42501',
+  null,
+  'member cannot add steps to a tip'
 );
 
 select lives_ok(
@@ -119,6 +136,20 @@ select throws_ok(
   '42501',
   null,
   'member cannot add steps to another member''s guide'
+);
+
+select is_empty(
+  $$update public.guide_steps set body = 'stolen'
+     where tip_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
+    returning id$$,
+  'member cannot update another member''s step'
+);
+
+select is_empty(
+  $$delete from public.guide_steps
+     where tip_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
+    returning id$$,
+  'member cannot delete another member''s step'
 );
 
 select is((select count(*)::int from public.tip_likes), 0, 'another member''s likes are invisible');

@@ -13,38 +13,23 @@
  * on any failure.
  */
 import { readdir, readFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 import pg from "pg";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+import { readDbUrl, root } from "./db-url.mjs";
+
 const testsDir = join(root, "supabase", "tests", "database");
 
-async function loadDbUrl() {
-  if (process.env.SUPABASE_DB_URL) return process.env.SUPABASE_DB_URL;
-
-  for (const file of [".env.supabase.local", ".env.local"]) {
-    try {
-      const text = await readFile(join(root, file), "utf8");
-      const match = text.match(/^\s*SUPABASE_DB_URL\s*=\s*(.+)$/m);
-      if (match) return match[1].trim().replace(/^["']|["']$/g, "");
-    } catch {
-      // file absent: try the next source
-    }
-  }
-
-  throw new Error(
-    "SUPABASE_DB_URL is not set. Add it to .env.supabase.local or export it before running.",
-  );
-}
-
 const TAP_LINE = /^(ok|not ok)\s+\d+/;
+const PLAN_LINE = /^1\.\.(\d+)$/;
 
 function collectTap(text, lines) {
   for (const line of String(text ?? "").split(/\r?\n/)) {
     const trimmed = line.trim();
-    if (TAP_LINE.test(trimmed) || trimmed.startsWith("#")) lines.push(trimmed);
+    if (TAP_LINE.test(trimmed) || PLAN_LINE.test(trimmed) || trimmed.startsWith("#")) {
+      lines.push(trimmed);
+    }
   }
 }
 
@@ -59,14 +44,16 @@ async function runFile(client, file) {
     results = await client.query(sql);
   } catch (cause) {
     error = cause;
-    // The file's `begin` is still open and aborted; close it before the next file.
+  } finally {
+    client.removeAllListeners("notice");
+    // A file may forget `rollback` (or fail after `finish()`); never leave
+    // fixtures committed. Rollback outside a transaction only warns, and the
+    // notice listener is already gone.
     try {
       await client.query("rollback");
     } catch {
       // nothing left to roll back
     }
-  } finally {
-    client.removeAllListeners("notice");
   }
 
   for (const result of results) {
@@ -77,12 +64,15 @@ async function runFile(client, file) {
 
   const passed = lines.filter((line) => line.startsWith("ok ")).length;
   const failed = lines.filter((line) => line.startsWith("not ok ")).length;
+  const plan = lines.map((line) => line.match(PLAN_LINE)).find(Boolean);
+  const planned = plan ? Number(plan[1]) : null;
+  const broken = lines.some((line) => /^bail out!/i.test(line) || /^# looks like/i.test(line));
 
-  return { file, lines, passed, failed, error };
+  return { file, lines, passed, failed, planned, broken, error };
 }
 
 async function main() {
-  const dbUrl = await loadDbUrl();
+  const dbUrl = await readDbUrl();
   const client = new pg.Client({ connectionString: dbUrl, ssl: { rejectUnauthorized: false } });
   await client.connect();
 
@@ -113,15 +103,27 @@ async function main() {
 
     for (const line of result.lines) console.log(`  ${line}`);
 
+    const countMismatch = result.planned === null || result.passed !== result.planned;
+    const failedFile =
+      result.error !== undefined ||
+      result.failed > 0 ||
+      result.passed === 0 ||
+      result.broken ||
+      countMismatch;
+
+    if (failedFile) failures.push(file);
     if (result.error) {
-      failures.push(file);
       console.error(`  file error: ${result.error.message}`);
-    } else if (result.failed > 0 || result.passed === 0) {
-      failures.push(file);
+    }
+    if (result.planned === null) {
+      console.error("  file error: no TAP plan (1..N) found");
+    } else if (countMismatch) {
+      console.error(
+        `  file error: TAP plan says ${result.planned}, counted ${result.passed} passing assertions`,
+      );
     }
 
-    const label = result.error || result.failed > 0 || result.passed === 0 ? "FAIL" : "PASS";
-    console.log(`${label} ${file}\n`);
+    console.log(`${failedFile ? "FAIL" : "PASS"} ${file}\n`);
   }
 
   await client.end();

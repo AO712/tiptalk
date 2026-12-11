@@ -55,3 +55,7 @@ as $$
     true
   );
 $$;
+
+-- Helpers are server-side only. Client roles must not see or call them.
+revoke all on schema tests from public, anon, authenticated;
+revoke all on all functions in schema tests from public, anon, authenticated;

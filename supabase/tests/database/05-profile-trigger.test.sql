@@ -1,7 +1,7 @@
 -- Profile creation trigger on auth.users insert.
 begin;
 
-select plan(6);
+select plan(8);
 
 insert into auth.users (id, aud, role, email, raw_user_meta_data, created_at, updated_at)
 values (
@@ -34,6 +34,38 @@ select is(
   (select display_name from public.profiles where id = 'e2222222-2222-2222-2222-222222222222'),
   'frank',
   'the trigger falls back to the email local part'
+);
+
+insert into auth.users (id, aud, role, email, raw_user_meta_data, created_at, updated_at)
+values (
+  'e3333333-3333-3333-3333-333333333333',
+  'authenticated',
+  'authenticated',
+  'grace@example.test',
+  '{"display_name":"   "}'::jsonb,
+  now(),
+  now()
+);
+
+select is(
+  (select display_name from public.profiles where id = 'e3333333-3333-3333-3333-333333333333'),
+  'grace',
+  'blank metadata falls back to the email local part'
+);
+
+insert into auth.users (id, aud, role, created_at, updated_at)
+values (
+  'e4444444-4444-4444-4444-444444444444',
+  'authenticated',
+  'authenticated',
+  now(),
+  now()
+);
+
+select is(
+  (select display_name from public.profiles where id = 'e4444444-4444-4444-4444-444444444444'),
+  'Member',
+  'missing email and metadata falls back to Member'
 );
 
 select is(

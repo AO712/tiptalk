@@ -109,7 +109,13 @@ values
     'A ten-minute reset pass that clears the usual suspects without wiping your data.',
     now() - interval '2 hours'
   )
-on conflict (id) do nothing;
+on conflict (id) do update set
+  author_id = excluded.author_id,
+  category_id = excluded.category_id,
+  kind = excluded.kind,
+  title = excluded.title,
+  body = excluded.body,
+  created_at = excluded.created_at;
 
 insert into public.guide_steps (tip_id, position, body)
 values
@@ -143,7 +149,7 @@ values
     3,
     'Turn off background refresh for the five heaviest apps.'
   )
-on conflict (tip_id, position) do nothing;
+on conflict (tip_id, position) do update set body = excluded.body;
 
 insert into public.tip_likes (tip_id, member_id)
 values

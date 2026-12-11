@@ -8,8 +8,10 @@
  *  - the output is written as raw UTF-8 without a BOM, which matters on Windows.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { readDbUrl } from "./db-url.mjs";
 
 function findCli() {
   const roots = [
@@ -36,27 +38,13 @@ function findCli() {
   throw new Error("Supabase CLI not found in the npx cache; run `npx supabase --version` once.");
 }
 
-function readDbUrl() {
-  if (process.env.SUPABASE_DB_URL) return process.env.SUPABASE_DB_URL;
-
-  try {
-    const text = readFileSync(resolve(".env.supabase.local"), "utf8");
-    const match = text.match(/^\s*SUPABASE_DB_URL\s*=\s*(.+)$/m);
-    if (match) return match[1].trim().replace(/^["']|["']$/g, "");
-  } catch {
-    // fall through to the error below
-  }
-
-  throw new Error("SUPABASE_DB_URL is not set (expected in .env.supabase.local).");
-}
-
 const cli = findCli();
 const output = execFileSync(
   cli,
   [
     "gen",
     "types",
-    `--remote=${readDbUrl()}`,
+    `--remote=${await readDbUrl()}`,
     "--schema",
     "public",
     "--lang",

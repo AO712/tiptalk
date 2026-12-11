@@ -24,18 +24,18 @@ Define the Postgres schema that the product runs on — Tips, Guides, Steps, Cat
 3. **Indexes** for the read paths: `tips(category_id, created_at desc)`, `tips(author_id)`, `guide_steps(tip_id, position)`, `tip_likes(member_id)`, `bookmarks(member_id, created_at desc)`.
 4. **RLS on every table**, enabled and forced where appropriate:
    - Public (Visitor/anon) `select` on `categories`, `tips`, `guide_steps`, `profiles`; never `insert/update/delete`.
-   - Authenticated Member: insert/update/delete own `tips`; full control of own `guide_steps` rows through the parent tip's ownership; insert/delete own `tip_likes` and `bookmarks`; update own `profiles` row.
+   - Authenticated Member: insert/update/delete own `tips`; full control of own `guide_steps` rows only while the parent row is a Guide and the Member owns it; insert/delete own `tip_likes` and `bookmarks`; update the editable columns (`display_name`, `avatar_url`) of their own `profiles` row.
    - No cross-member writes; no reading another Member's bookmarks.
 5. **Profile creation trigger** on `auth.users` insert creates the matching `profiles` row, copying the display name from sign-up metadata when present.
-6. **Types.** Generate `src/types/database.ts` from the local database and type the Supabase client with it; no hand-written table types.
+6. **Types.** Generate `src/types/database.ts` from the live schema and type the Supabase client with it; no hand-written table types.
 7. **Tests.** pgTAP policy tests runnable with `npm run test:db` (Dockerless runner over the same SQL files): visitor reads published content and cannot write; a Member can write only their own rows; a Member cannot update or delete another Member's tip; duplicate likes/bookmarks are rejected; deleting a tip cascades steps/likes/bookmarks.
 8. **Docs.** Update `docs/supabase.md` with the migration/seed/test commands and the RLS policy inventory.
 
 ## Acceptance criteria
 
-- [x] Hosted database provisioned and every migration + seed applies cleanly from scratch (verified: two migrations + seed pushed to a fresh project; re-push is a no-op).
+- [x] Every migration and the seed apply cleanly to the hosted database in order, and re-pushing is a no-op (provisioning run applied schema + RLS + seed; the grants migration landed in a follow-up push).
 - [x] The eight categories exist exactly once, in the documented order.
-- [x] `npm run test:db` passes every pgTAP test (5 files, 77 assertions, 0 failures).
+- [x] `npm run test:db` passes every pgTAP test (5 files, 83 assertions, 0 failures).
 - [x] A direct anon-key query returns published tips and guide steps but cannot insert/update/delete anything (REST probe: reads 200; likes/bookmarks reads and all writes 401 `42501`).
 - [x] A Member JWT can create a tip, edit it, and cannot touch another Member's tip (verified by test).
 - [x] `tip_likes` and `bookmarks` reject a duplicate row for the same member and tip.
@@ -58,6 +58,7 @@ Resolved during the build:
 - [DECIDED: no `published`/status column — Phase 04 publishes immediately, so row existence = published.]
 - [DECIDED: demo seed derived from fixture IDs; tests scope counts to fixture IDs because seeded content is visible to anon.]
 - [DEFERRED: public like counts — likes/bookmarks stay private; Phase 03 adds a `security definer` count view.]
+- [DEFERRED: step reordering — `unique (tip_id, position)` is immediate; Phase 04 must renumber in two statements or switch to a deferred constraint when the reorder UI lands.]
 
 ## Out of scope
 

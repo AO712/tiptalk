@@ -15,7 +15,7 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 
 **Phase 00 is complete** (2026-12-11) — see [docs/phase-0-summary.md](docs/phase-0-summary.md) for checks run, review findings, and the device-verification gaps.
 
-**Phase 01 is complete** (2026-12-11) — hosted Supabase schema, RLS, seed, generated types, and 77 pgTAP assertions. See [docs/phase-1-summary.md](docs/phase-1-summary.md). Dockerless deviation from the spec is recorded there and in [docs/supabase.md](docs/supabase.md).
+**Phase 01 is complete** (2026-12-11) — hosted Supabase schema, RLS, seed, generated types, and 83 pgTAP assertions. See [docs/phase-1-summary.md](docs/phase-1-summary.md). Dockerless deviation from the spec is recorded there and in [docs/supabase.md](docs/supabase.md).
 
 ## Phases
 
@@ -67,6 +67,8 @@ Carried as `[OPEN: ...]` markers in the phase specs and raised when that phase s
 
 - Auth method (email/password vs magic link vs OAuth) — Phase 02.
 - Public like counts. `tip_likes`/`bookmarks` are private to each Member, so the feed cannot count likes from a client read. Phase 03 adds a `security definer` view (or equivalent) that exposes counts only. Do not loosen the likes policy to solve this.
+- Step reordering. `guide_steps` has an immediate `unique (tip_id, position)`, so Phase 04 must renumber in two statements or move to a deferred constraint. Decide when the editor lands.
+- Release hygiene. Remove or rotate the seeded demo accounts (`maya@tiptalk.test`, `noah@tiptalk.test`, password `tiptalk-demo`) before any production build — Phase 07 gate.
 - Feed ordering (newest-first recommended) — Phase 03.
 - Images on tips/guides in the MVP — Phase 04.
 - Drafts before publishing — Phase 04.
