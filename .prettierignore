@@ -8,3 +8,4 @@ android/
 assets/
 package-lock.json
 *.md
+src/types/database.ts

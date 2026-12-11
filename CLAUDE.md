@@ -14,11 +14,11 @@ A community mobile app for sharing practical Tips and Guides. Public browsing; M
 | Language | TypeScript **6.0**, `strict: true` (path alias `@/*` → `src/*`) |
 | Navigation | Expo Router (`app/`, typed routes) |
 | Styling | NativeWind **4.2.7** + Tailwind tokens in `tailwind.config.js` |
-| Backend | Supabase (`@supabase/supabase-js`), anon key only, client scaffold |
+| Backend | Supabase (`@supabase/supabase-js`), hosted Postgres 17, public key only, RLS on every table, generated types |
 | Server state | TanStack Query — **Phase 03**, not installed yet |
 | Forms / validation | React Hook Form + Zod — **Phase 04**, not installed yet |
 | Icons | lucide-react-native — **Phase 03**, not installed yet |
-| Tests | Jest + React Native Testing Library — **Phase 02**; pgTAP for the database in **Phase 01**; none yet |
+| Tests | pgTAP policy tests for the database (`npm run test:db`, Dockerless); Jest + React Native Testing Library from **Phase 02** |
 | E2E | Maestro — **Phase 07**, none yet |
 | CI | GitHub Actions (lint, typecheck, expo-doctor, web export) |
 
@@ -34,7 +34,8 @@ src/
 assets/                 # icons, images
 docs/                   # dump, ADRs, summaries
 specs/                  # phase contracts
-supabase/               # migrations, seed, RLS tests (Phase 01)
+supabase/               # migrations, seed.sql, pgTAP tests
+src/types/database.ts   # generated from the live DB — do not hand-edit
 ```
 
 Rules: routes in `app/` compose features; features never import from `app/`; no barrel-file sprawl; a feature owns its own data access.
@@ -51,9 +52,14 @@ npm run format              # Prettier write
 npm run format:check        # Prettier check
 npx expo-doctor             # dependency/config health
 npx expo export --platform web   # bundle smoke test (CI uses this)
+
+npm run test:db             # pgTAP policy tests (hosted DB, no Docker)
+npm run db:types            # regenerate src/types/database.ts
+npm run db:seed             # re-apply supabase/seed.sql (idempotent)
+npx supabase db push --include-seed --remote="$SUPABASE_DB_URL" --yes  # migrate hosted DB
 ```
 
-Git is installed at `C:\Program Files\Git\cmd` on this machine; add it to PATH if a shell can't find `git`. No Android SDK or iOS simulator is available here — verify with Metro/web export and Expo Go when a device is at hand.
+Git is installed at `C:\Program Files\Git\cmd` on this machine; add it to PATH if a shell can't find `git`. Docker is unavailable, so Supabase commands target the hosted project and pgTAP runs through `npm run test:db`. No Android SDK or iOS simulator is available here — verify with Metro/web export and Expo Go when a device is at hand.
 
 ## Conventions
 
@@ -62,14 +68,14 @@ Git is installed at `C:\Program Files\Git\cmd` on this machine; add it to PATH i
 - **Palette:** warm off-white canvas, near-black ink, selective orange accent. Tokens live in `tailwind.config.js`, not inline hexes. Splash and adaptive-icon backgrounds match the canvas.
 - **Feature-oriented.** UI in `components`, logic in `hooks`, data access in the feature's `api`/`queries`, shared infra in `src/lib`. Do not put business logic in route files.
 - **Env:** only `EXPO_PUBLIC_*` values reach the client. Never commit a real `.env`; `.env.example` documents keys. No service-role key, ever, in app code.
-- **Supabase:** Row Level Security is mandatory on every table; a migration without policies is incomplete. Use generated DB types once Phase 01 lands.
+- **Supabase:** Row Level Security is mandatory on every table; a migration without policies is incomplete. Grants are explicit — do not assume default privileges. Types come from `src/types/database.ts` (`npm run db:types`); never hand-write table types. Never weaken RLS to unblock a feature. See [docs/supabase.md](./docs/supabase.md).
 - **Expo:** never create or edit `ios/`/`android/` (CNG). Configure native behavior in `app.json` + config plugins. Fetch the SDK-58 docs before trusting memory.
 - **Keep dependencies minimal.** A package must serve the current phase. Install on need, remove when unused.
 - **Commits:** small, phase-scoped, imperative messages. Shipping/merging is the human's call.
 
 ## Testing baseline
 
-No test suite exists yet. Phase 00 is verified by lint, typecheck, `expo-doctor`, and a web bundle; Phase 01 adds pgTAP policy tests with the data layer and Phase 02 adds Jest + RNTL with auth. Until then, "done" means those checks actually ran and passed — never claimed.
+The data layer has executable policy tests: **5 files, 77 assertions** — visitor access, member ownership, constraints/cascades, and the profile trigger (`npm run test:db`). Phase 02 adds Jest + RNTL for the app. Until then, "done" means lint, typecheck, `test:db` where the database changed, and the bundle checks actually ran and passed — never claimed.
 
 ## Capabilities
 
@@ -83,7 +89,7 @@ Resolved from the environment on 2026-12-11. Missing providers degrade visibly; 
 | Product review (built vs spec) | harness browser over `expo start --web` | inline checklist + screenshots |
 | Docs lookup | websearch + webfetch | Expo SDK-58 docs, Supabase docs |
 | Browser | OpenCode browser tool (web only) | manual checks, Expo Go |
-| Gate tools | `tsc`, ESLint, Prettier, `expo-doctor`, web export | no test runner until 02 |
+| Gate tools | `tsc`, ESLint, Prettier, `expo-doctor`, web export, `npm run test:db` | no app test runner until 02 |
 | Plan canvas | none installed | inline drafts |
 | Craft moves | none installed | `[OPEN-SPIKE]` degrades to `[OPEN]` |
 | Model tiers | no per-agent model routing configured | everything on the session model |

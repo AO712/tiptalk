@@ -2,21 +2,24 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { requireSupabaseEnv } from "@/config/env";
+import type { Database } from "@/types/database";
 
-let client: SupabaseClient | undefined;
+let client: SupabaseClient<Database> | undefined;
 
 /**
  * Lazily created Supabase client.
  *
- * - Only the anon key reaches the app; the service-role key must never ship here.
+ * - Only the project's public key reaches the app; the secret/service-role key
+ *   must never ship here.
  * - Sessions persist through AsyncStorage and refresh automatically.
  * - Importing this module is safe without env vars; the error arrives on first use.
+ * - Table types come from `src/types/database.ts`, generated from the database.
  */
-export function getSupabase(): SupabaseClient {
+export function getSupabase(): SupabaseClient<Database> {
   if (!client) {
     const { url, anonKey } = requireSupabaseEnv();
 
-    client = createClient(url, anonKey, {
+    client = createClient<Database>(url, anonKey, {
       auth: {
         storage: AsyncStorage,
         autoRefreshToken: true,

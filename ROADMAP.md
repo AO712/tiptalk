@@ -15,12 +15,14 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 
 **Phase 00 is complete** (2026-12-11) — see [docs/phase-0-summary.md](docs/phase-0-summary.md) for checks run, review findings, and the device-verification gaps.
 
+**Phase 01 is complete** (2026-12-11) — hosted Supabase schema, RLS, seed, generated types, and 77 pgTAP assertions. See [docs/phase-1-summary.md](docs/phase-1-summary.md). Dockerless deviation from the spec is recorded there and in [docs/supabase.md](docs/supabase.md).
+
 ## Phases
 
 | Phase | Name | Status | In MVP | Spec |
 |---|---|---|---|---|
 | 00 | Project foundation | done | yes | [specs/00-foundation.md](specs/00-foundation.md) |
-| 01 | Data model & access rules | planned | yes | [specs/01-data-model.md](specs/01-data-model.md) |
+| 01 | Data model & access rules | done | yes | [specs/01-data-model.md](specs/01-data-model.md) |
 | 02 | Authentication | planned | yes | [specs/02-auth.md](specs/02-auth.md) |
 | 03 | Public browsing | planned | yes | [specs/03-browsing.md](specs/03-browsing.md) |
 | 04 | Authoring tips & guides | planned | yes | [specs/04-authoring.md](specs/04-authoring.md) |
@@ -64,6 +66,7 @@ Removed as part of Phase 00 to honor "no anticipated dependencies"; reinstall pe
 Carried as `[OPEN: ...]` markers in the phase specs and raised when that phase starts:
 
 - Auth method (email/password vs magic link vs OAuth) — Phase 02.
+- Public like counts. `tip_likes`/`bookmarks` are private to each Member, so the feed cannot count likes from a client read. Phase 03 adds a `security definer` view (or equivalent) that exposes counts only. Do not loosen the likes policy to solve this.
 - Feed ordering (newest-first recommended) — Phase 03.
 - Images on tips/guides in the MVP — Phase 04.
 - Drafts before publishing — Phase 04.

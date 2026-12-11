@@ -7,13 +7,13 @@ Define the Postgres schema that the product runs on — Tips, Guides, Steps, Cat
 ## Coordination
 
 - Depends on: 00
-- Surface: `supabase/**`, `src/lib/supabase/**`, `src/types/database.ts`, `tests/db/**`
+- Surface: `supabase/**`, `src/lib/supabase/**`, `src/types/database.ts`, `scripts/db-*.mjs`
 - Complexity: hard
 - Review: full
 
 ## Requirements
 
-1. **Local workflow.** Supabase CLI available (`npx supabase`), config committed under `supabase/`, and a documented `npx supabase start` / `db reset` loop. Migrations are append-only files in `supabase/migrations/`.
+1. **Hosted workflow** (deviation from local Docker, approved 2026-12-11). Supabase CLI available (`npx supabase`), config committed under `supabase/`, and a documented `db push` / `db:seed` / `db:types` / `test:db` loop against the hosted project. Migrations are append-only files in `supabase/migrations/`.
 2. **Schema** (names follow CONTEXT.md):
    - `profiles`: `id uuid` PK references `auth.users(id)` on delete cascade, `display_name text`, `avatar_url text null`, timestamps.
    - `categories`: `id text` slug PK, `name text unique`, `position int` — seeded with the eight fixed categories.
@@ -28,31 +28,36 @@ Define the Postgres schema that the product runs on — Tips, Guides, Steps, Cat
    - No cross-member writes; no reading another Member's bookmarks.
 5. **Profile creation trigger** on `auth.users` insert creates the matching `profiles` row, copying the display name from sign-up metadata when present.
 6. **Types.** Generate `src/types/database.ts` from the local database and type the Supabase client with it; no hand-written table types.
-7. **Tests.** pgTAP policy tests runnable with `npx supabase test db`: visitor reads published content and cannot write; a Member can write only their own rows; a Member cannot update or delete another Member's tip; duplicate likes/bookmarks are rejected; deleting a tip cascades steps/likes/bookmarks.
+7. **Tests.** pgTAP policy tests runnable with `npm run test:db` (Dockerless runner over the same SQL files): visitor reads published content and cannot write; a Member can write only their own rows; a Member cannot update or delete another Member's tip; duplicate likes/bookmarks are rejected; deleting a tip cascades steps/likes/bookmarks.
 8. **Docs.** Update `docs/supabase.md` with the migration/seed/test commands and the RLS policy inventory.
 
 ## Acceptance criteria
 
-- [ ] `npx supabase db reset` applies every migration and seed cleanly from scratch.
-- [ ] The eight categories exist exactly once, in the documented order.
-- [ ] `npx supabase test db` passes every pgTAP test.
-- [ ] A direct anon-key query returns published tips and guide steps but cannot insert/update/delete anything.
-- [ ] A Member JWT can create a tip, edit it, and cannot touch another Member's tip (verified by test).
-- [ ] `tip_likes` and `bookmarks` reject a duplicate row for the same member and tip.
-- [ ] `src/types/database.ts` is generated, compiles under strict TypeScript, and the typed client uses it.
-- [ ] No service-role key is required by any client-side code path.
-- [ ] Seed data includes at least one Tip and one Guide with two or more Steps per category-independent demo user.
+- [x] Hosted database provisioned and every migration + seed applies cleanly from scratch (verified: two migrations + seed pushed to a fresh project; re-push is a no-op).
+- [x] The eight categories exist exactly once, in the documented order.
+- [x] `npm run test:db` passes every pgTAP test (5 files, 77 assertions, 0 failures).
+- [x] A direct anon-key query returns published tips and guide steps but cannot insert/update/delete anything (REST probe: reads 200; likes/bookmarks reads and all writes 401 `42501`).
+- [x] A Member JWT can create a tip, edit it, and cannot touch another Member's tip (verified by test).
+- [x] `tip_likes` and `bookmarks` reject a duplicate row for the same member and tip.
+- [x] `src/types/database.ts` is generated, compiles under strict TypeScript, and the typed client uses it.
+- [x] No service-role key is required by any client-side code path (`grep` shows only the "must never ship" comment; env carries the public key).
+- [x] Seed data includes at least one Tip and one Guide with two or more Steps per category-independent demo user.
 
 ## Hardstop / kill criteria
 
-- Supabase CLI cannot run locally on this machine (Docker missing) → stop, report, and propose hosted-project migrations as the fallback rather than hand-editing SQL in the dashboard.
+- ~~Supabase CLI cannot run locally on this machine (Docker missing) → stop, report, and propose hosted-project migrations as the fallback rather than hand-editing SQL in the dashboard.~~ **Triggered and resolved:** Docker is absent; migrations, seeding, type generation, and tests run against the hosted project via `scripts/db-*.mjs`. No SQL was hand-edited in the dashboard.
 - A policy cannot be expressed without leaking another Member's data → stop and escalate; never weaken RLS to unblock.
 
 ## Open questions
 
-- [OPEN: category PK — slug (`technology`) vs numeric with slug; proposal: text slug for readable URLs and seeds.]
-- [OPEN: delete semantics — hard delete with cascade (proposal) vs soft delete/archival.]
-- [OPEN: whether Guides need a separate `summary` field distinct from `body`; proposal: no, `body` is the intro.]
+Resolved during the build:
+
+- [DECIDED: category PK — text slug (`technology`), for readable URLs and seeds.]
+- [DECIDED: delete semantics — hard delete with cascade.]
+- [DECIDED: Guides have no separate `summary`; `body` is the intro.]
+- [DECIDED: no `published`/status column — Phase 04 publishes immediately, so row existence = published.]
+- [DECIDED: demo seed derived from fixture IDs; tests scope counts to fixture IDs because seeded content is visible to anon.]
+- [DEFERRED: public like counts — likes/bookmarks stay private; Phase 03 adds a `security definer` count view.]
 
 ## Out of scope
 
