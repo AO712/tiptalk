@@ -46,9 +46,8 @@ async function runFile(client, file) {
     error = cause;
   } finally {
     client.removeAllListeners("notice");
-    // A file may forget `rollback` (or fail after `finish()`); never leave
-    // fixtures committed. Rollback outside a transaction only warns, and the
-    // notice listener is already gone.
+    // Never leave a transaction open between files. Files that opened one are
+    // rolled back; files that did not only get a harmless warning.
     try {
       await client.query("rollback");
     } catch {

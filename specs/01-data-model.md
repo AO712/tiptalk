@@ -24,7 +24,7 @@ Define the Postgres schema that the product runs on — Tips, Guides, Steps, Cat
 3. **Indexes** for the read paths: `tips(category_id, created_at desc)`, `tips(author_id)`, `guide_steps(tip_id, position)`, `tip_likes(member_id)`, `bookmarks(member_id, created_at desc)`.
 4. **RLS on every table**, enabled and forced where appropriate:
    - Public (Visitor/anon) `select` on `categories`, `tips`, `guide_steps`, `profiles`; never `insert/update/delete`.
-   - Authenticated Member: insert/update/delete own `tips`; full control of own `guide_steps` rows only while the parent row is a Guide and the Member owns it; insert/delete own `tip_likes` and `bookmarks`; update the editable columns (`display_name`, `avatar_url`) of their own `profiles` row.
+   - Authenticated Member: insert/update/delete own `tips`; insert/update own `guide_steps` rows only while the parent row is a Guide and the Member owns it (delete stays ownership-only so a kind change can't orphan steps); insert/delete own `tip_likes` and `bookmarks`; update the editable columns (`display_name`, `avatar_url`) of their own `profiles` row.
    - No cross-member writes; no reading another Member's bookmarks.
 5. **Profile creation trigger** on `auth.users` insert creates the matching `profiles` row, copying the display name from sign-up metadata when present.
 6. **Types.** Generate `src/types/database.ts` from the live schema and type the Supabase client with it; no hand-written table types.
@@ -35,7 +35,7 @@ Define the Postgres schema that the product runs on — Tips, Guides, Steps, Cat
 
 - [x] Every migration and the seed apply cleanly to the hosted database in order, and re-pushing is a no-op (provisioning run applied schema + RLS + seed; the grants migration landed in a follow-up push).
 - [x] The eight categories exist exactly once, in the documented order.
-- [x] `npm run test:db` passes every pgTAP test (5 files, 83 assertions, 0 failures).
+- [x] `npm run test:db` passes every pgTAP test (5 files, 85 assertions, 0 failures).
 - [x] A direct anon-key query returns published tips and guide steps but cannot insert/update/delete anything (REST probe: reads 200; likes/bookmarks reads and all writes 401 `42501`).
 - [x] A Member JWT can create a tip, edit it, and cannot touch another Member's tip (verified by test).
 - [x] `tip_likes` and `bookmarks` reject a duplicate row for the same member and tip.

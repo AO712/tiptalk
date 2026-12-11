@@ -15,7 +15,7 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 
 **Phase 00 is complete** (2026-12-11) — see [docs/phase-0-summary.md](docs/phase-0-summary.md) for checks run, review findings, and the device-verification gaps.
 
-**Phase 01 is complete** (2026-12-11) — hosted Supabase schema, RLS, seed, generated types, and 83 pgTAP assertions. See [docs/phase-1-summary.md](docs/phase-1-summary.md). Dockerless deviation from the spec is recorded there and in [docs/supabase.md](docs/supabase.md).
+**Phase 01 is complete** (2026-12-11) — hosted Supabase schema, RLS, seed, generated types, and 85 pgTAP assertions. See [docs/phase-1-summary.md](docs/phase-1-summary.md). Dockerless deviation from the spec is recorded there and in [docs/supabase.md](docs/supabase.md).
 
 ## Phases
 

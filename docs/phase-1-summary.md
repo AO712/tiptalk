@@ -11,9 +11,9 @@ Project: hosted Supabase `vjltybfxbijadiayobtg` (`aws-1-eu-west-1`, Postgres 17.
   - `anon`: select `categories`, `profiles`, `tips`, `guide_steps`; nothing else.
   - `authenticated`: select all published content; `update` own profile; CRUD own tips; step writes gated by ownership of the parent tip; own-row likes and bookmarks.
 - **Explicit grants** (`20261211090200_grants.sql`): the project's default ACL did not cover the new tables, so `anon`/`authenticated` privileges are written out. No `grant` to `anon` on `tip_likes`/`bookmarks` or for any write.
-- **Seed** (`supabase/seed.sql`): two demo Members (`maya@tiptalk.test`, `noah@tiptalk.test`, password `tiptalk-demo`), five tips/guides, six steps, three likes, one bookmark. Fully idempotent.
+- **Seed** (`supabase/seed.sql`): two demo Members (`maya@tiptalk.test`, `noah@tiptalk.test`, password `tiptalk-demo`), five tips/guides, six steps, three likes, one bookmark. Re-running keeps row counts stable; tips and steps upsert content.
 - **Hardening** (`20261211090300_review_hardening.sql`, review follow-up): steps may only attach to `kind = 'guide'`; profile updates are column-limited to `(display_name, avatar_url)`; the trigger function is revoked from client roles.
-- **Tests** (`supabase/tests/`, `scripts/db-test.mjs`): 5 files, 83 pgTAP assertions covering schema, visitor access, member ownership, ownership transfer, constraints/cascades, and the profile trigger. The runner validates TAP plan counts and always rolls back.
+- **Tests** (`supabase/tests/`, `scripts/db-test.mjs`): 5 files, 85 pgTAP assertions covering schema, visitor access, member ownership, ownership transfer, constraints/cascades, and the profile trigger. The runner validates TAP plan counts and always rolls back.
 - **Types**: `src/types/database.ts` generated from the live schema, consumed by `getSupabase(): SupabaseClient<Database>`.
 - **Scripts**: `npm run test:db`, `npm run db:types`, `npm run db:seed`.
 - **Docs**: `docs/supabase.md` rewritten for the hosted workflow; `CLAUDE.md`, `.env.example`, `supabase/README.md`, spec, and ROADMAP updated.
@@ -44,7 +44,7 @@ Requirement 1 and the first acceptance criterion were rewritten to this reality;
 | `supabase db push --remote=… --yes` (grants migration) | applied 1 migration, exit 0 |
 | `supabase db push --include-seed …` (re-run) | "Remote database is up to date", no-op, exit 0 |
 | `supabase/seed.sql` re-applied directly | counts unchanged: profiles 2, tips 5, steps 6, likes 3, bookmarks 1 |
-| `npm run test:db` | **5 files · 83 passed · 0 failed**, exit 0 |
+| `npm run test:db` | **5 files · 85 passed · 0 failed**, exit 0 |
 | `supabase db push` (hardening migration) | applied 1 migration, exit 0 |
 | `npm run db:types` | regenerated `src/types/database.ts`, 9590 bytes (deterministic across runs) |
 | `npm run db:seed` | exit 0 — `{"profiles":"2","tips":"5","steps":"6"}`; content rows now upsert so edits reach an existing database |

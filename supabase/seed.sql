@@ -114,8 +114,7 @@ on conflict (id) do update set
   category_id = excluded.category_id,
   kind = excluded.kind,
   title = excluded.title,
-  body = excluded.body,
-  created_at = excluded.created_at;
+  body = excluded.body;
 
 insert into public.guide_steps (tip_id, position, body)
 values

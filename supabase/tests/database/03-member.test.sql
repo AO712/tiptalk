@@ -1,7 +1,7 @@
 -- Member rules: write your own rows, never another member's.
 begin;
 
-select plan(21);
+select plan(23);
 
 select tests.create_member('11111111-1111-1111-1111-111111111111', 'Ada Member');
 select tests.create_member('22222222-2222-2222-2222-222222222222', 'Bo Rival');
@@ -109,6 +109,22 @@ select is(
   (select display_name from public.profiles where id = '11111111-1111-1111-1111-111111111111'),
   'Ada M.',
   'member updates their own profile'
+);
+
+select throws_ok(
+  $$update public.profiles set created_at = now()
+     where id = '11111111-1111-1111-1111-111111111111'$$,
+  '42501',
+  null,
+  'member cannot rewrite their profile created_at'
+);
+
+select throws_ok(
+  $$update public.profiles set updated_at = now()
+     where id = '11111111-1111-1111-1111-111111111111'$$,
+  '42501',
+  null,
+  'member cannot rewrite their profile updated_at'
 );
 
 -- Acting as Bo -------------------------------------------------------------

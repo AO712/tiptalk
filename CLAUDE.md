@@ -68,14 +68,14 @@ Git is installed at `C:\Program Files\Git\cmd` on this machine; add it to PATH i
 - **Palette:** warm off-white canvas, near-black ink, selective orange accent. Tokens live in `tailwind.config.js`, not inline hexes. Splash and adaptive-icon backgrounds match the canvas.
 - **Feature-oriented.** UI in `components`, logic in `hooks`, data access in the feature's `api`/`queries`, shared infra in `src/lib`. Do not put business logic in route files.
 - **Env:** only `EXPO_PUBLIC_*` values reach the client. Never commit a real `.env`; `.env.example` documents keys. No service-role key, ever, in app code.
-- **Supabase:** Row Level Security is mandatory on every table; a migration without policies is incomplete. Grants are explicit — do not assume default privileges. Types come from `src/types/database.ts` (`npm run db:types`); never hand-write table types. Never weaken RLS to unblock a feature. See [docs/supabase.md](./docs/supabase.md).
+- **Supabase:** Row Level Security is mandatory on every table; a migration without policies is incomplete. Grants are explicit — do not assume default privileges. Types come from `src/types/database.ts` (`npm run db:types`); never hand-write table types. Profile writes send only `display_name`/`avatar_url` — the column grant rejects timestamps. Never weaken RLS to unblock a feature. See [docs/supabase.md](./docs/supabase.md).
 - **Expo:** never create or edit `ios/`/`android/` (CNG). Configure native behavior in `app.json` + config plugins. Fetch the SDK-58 docs before trusting memory.
 - **Keep dependencies minimal.** A package must serve the current phase. Install on need, remove when unused.
 - **Commits:** small, phase-scoped, imperative messages. Shipping/merging is the human's call.
 
 ## Testing baseline
 
-The data layer has executable policy tests: **5 files, 83 assertions** — schema, visitor access, member ownership, constraints/cascades, and the profile trigger (`npm run test:db`). Phase 02 adds Jest + RNTL for the app. Until then, "done" means lint, typecheck, `test:db` where the database changed, and the bundle checks actually ran and passed — never claimed.
+The data layer has executable policy tests: **5 files, 85 assertions** — schema, visitor access, member ownership, constraints/cascades, and the profile trigger (`npm run test:db`). Phase 02 adds Jest + RNTL for the app. Until then, "done" means lint, typecheck, `test:db` where the database changed, and the bundle checks actually ran and passed — never claimed.
 
 ## Capabilities
 
