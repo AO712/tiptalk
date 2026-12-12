@@ -1,6 +1,6 @@
 # Supabase
 
-Supabase is the backend: Postgres, auth, and storage. Phase 01 ships the schema, RLS policies, seed data, and generated types; Phase 02 adds email/password auth and the client session layer.
+Supabase is the backend: Postgres, auth, and storage. Phase 01 ships the schema, RLS policies, seed data, and generated types; Phase 02 adds email/password auth and the client session layer; Phase 03 adds public browsing reads — a counts-only view and pagination indexes.
 
 ## The project
 
@@ -68,8 +68,9 @@ Instead, `scripts/db-test.mjs` (`npm run test:db`) connects with `pg`, creates a
 | `guide_steps` | Ordered steps for a Guide; unique `(tip_id, position)` |
 | `tip_likes` | PK `(tip_id, member_id)` |
 | `bookmarks` | PK `(tip_id, member_id)` |
+| `tip_like_counts` | View: `(tip_id, likes)`, security-definer, counts only |
 
-Categories ship inside the schema migration (reference data), not `seed.sql`. There is no `published` column: row existence means published.
+Categories ship inside the schema migration (reference data), not `seed.sql`. There is no `published` column: row existence means published. Feed pagination indexes live in `20261212120000_phase03_feed_reads.sql`: `tips(created_at desc, id desc)` for the global feed and `tips(category_id, created_at desc, id desc)` for a filtered feed. The wider category index supersedes Phase 01's `tips(category_id, created_at desc)`, so `20261212130000_phase03_drop_superseded_index.sql` drops the old one. Both new indexes are pinned by `pg_get_indexdef` in `07-like-counts.test.sql`, not just by name.
 
 ## Access rules
 
@@ -83,8 +84,9 @@ RLS is enabled on every table. Grants are written out explicitly in `20261211090
 | `guide_steps` | `select` all | `select` all, `insert/update` through an owned **Guide**, `delete` own |
 | `tip_likes` | none | `select/insert/delete` own |
 | `bookmarks` | none | `select/insert/delete` own |
+| `tip_like_counts` (view) | `select` counts | `select` counts |
 
-"A Member sees and manages their own reactions only." No cross-member writes; no reading another Member's bookmarks or likes. Steps may only be attached to rows whose `kind = 'guide'`; deletion stays ownership-only so an owner can still clean up steps if a row's kind changes. Profile inserts and updates are column-level, so `created_at`/`updated_at` cannot be set or rewritten through the API. `tip_likes` and `bookmarks` are private, so public like counts need a `security definer` view — deferred to Phase 03 (tracked in ROADMAP).
+"A Member sees and manages their own reactions only." No cross-member writes; no reading another Member's bookmarks or likes. Steps may only be attached to rows whose `kind = 'guide'`; deletion stays ownership-only so an owner can still clean up steps if a row's kind changes. Profile inserts and updates are column-level, so `created_at`/`updated_at` cannot be set or rewritten through the API. `tip_likes` and `bookmarks` stay private; public like counts come from `tip_like_counts`, a security-definer view that selects only `(tip_id, count)` and no member identifiers. The view is read-only — Postgres refuses writes to a grouped view (`55000`), pinned in pgTAP. The likes policy is not loosened. When Phase 04 adds drafts, the view must join `tips` with the published predicate so it never counts a non-public row; the view comment says so.
 
 Never weaken RLS to unblock a feature — fix the policy or change the design.
 

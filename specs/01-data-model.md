@@ -21,7 +21,7 @@ Define the Postgres schema that the product runs on — Tips, Guides, Steps, Cat
    - `guide_steps`: `id uuid`, `tip_id uuid` → tips on delete cascade, `position int`, `body text`, unique `(tip_id, position)`.
    - `tip_likes`: PK `(tip_id, member_id)`, both FKs with cascade, `created_at`.
    - `bookmarks`: same shape as `tip_likes`.
-3. **Indexes** for the read paths: `tips(category_id, created_at desc)`, `tips(author_id)`, `guide_steps(tip_id, position)`, `tip_likes(member_id)`, `bookmarks(member_id, created_at desc)`.
+3. **Indexes** for the read paths: `tips(category_id, created_at desc)`, `tips(author_id)`, `guide_steps(tip_id, position)`, `tip_likes(member_id)`, `bookmarks(member_id, created_at desc)`. **Amended 2026-12-12 (Phase 03):** add `tips(created_at desc, id desc)` and `tips(category_id, created_at desc, id desc)` for stable newest-first cursor pagination — recorded here rather than added as ad-hoc SQL. The earlier `tips(category_id, created_at desc)` is a strict prefix of the new category index, so Phase 03 drops it (`20261212130000_phase03_drop_superseded_index.sql`) instead of maintaining two indexes for one read path.
 4. **RLS on every table**, enabled and forced where appropriate:
    - Public (Visitor/anon) `select` on `categories`, `tips`, `guide_steps`, `profiles`; never `insert/update/delete`.
    - Authenticated Member: insert/update/delete own `tips`; insert/update own `guide_steps` rows only while the parent row is a Guide and the Member owns it (delete stays ownership-only so a kind change can't orphan steps); insert/delete own `tip_likes` and `bookmarks`; update the editable columns (`display_name`, `avatar_url`) of their own `profiles` row.

@@ -15,9 +15,9 @@ A community mobile app for sharing practical Tips and Guides. Public browsing; M
 | Navigation | Expo Router (`app/`, typed routes) |
 | Styling | NativeWind **4.2.7** + Tailwind tokens in `tailwind.config.js` |
 | Backend | Supabase (`@supabase/supabase-js`), hosted Postgres 17, public key only, RLS on every table, generated types |
-| Server state | TanStack Query — **Phase 03**, not installed yet |
+| Server state | TanStack Query — installed in Phase 03 |
 | Forms / validation | React Hook Form + Zod — **Phase 04**, not installed yet |
-| Icons | lucide-react-native — **Phase 03**, not installed yet |
+| Icons | lucide-react-native (+ react-native-svg) — installed in Phase 03 |
 | Tests | pgTAP policy tests for the database (`npm run test:db`, Dockerless); Jest + React Native Testing Library from **Phase 02** |
 | E2E | Maestro — **Phase 07**, none yet |
 | CI | GitHub Actions (lint, typecheck, expo-doctor, web export) |
@@ -78,8 +78,8 @@ Git is installed at `C:\Program Files\Git\cmd` on this machine; add it to PATH i
 
 Two executable layers:
 
-- **Database:** **6 files, 89 assertions** — schema, visitor access, member ownership, constraints/cascades, the profile trigger, and profile self-repair (`npm run test:db`).
-- **App:** **9 suites, 43 tests** — auth errors, validation, redirects, provider session restore/sign-out, screens, the guard, and home states (`npm test`, Jest + RNTL 14).
+- **Database:** **7 files, 98 assertions** — schema, visitor access, member ownership, constraints/cascades, the profile trigger, profile self-repair, and the counts view + feed indexes (`npm run test:db`).
+- **App:** **15 suites, 95 tests** — auth errors, validation, redirects, provider session restore/sign-out, screens, the guard, feed/card/detail rendering, filters, empty/error/offline states, pagination mapping, and feed caching (`npm test`, Jest + RNTL 14).
 
 "Done" means `format:check`, `lint`, `typecheck`, `npm test`, `test:db` where the database changed, and the bundle checks actually ran and passed — never claimed. RNTL 14's `render`, `renderHook`, `fireEvent`, and `act` are async; await them.
 
