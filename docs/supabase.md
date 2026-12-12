@@ -1,6 +1,6 @@
 # Supabase
 
-Supabase is the backend: Postgres, auth, and storage. Phase 01 ships the schema, RLS policies, seed data, and generated types.
+Supabase is the backend: Postgres, auth, and storage. Phase 01 ships the schema, RLS policies, seed data, and generated types; Phase 02 adds email/password auth and the client session layer.
 
 ## The project
 
@@ -33,7 +33,7 @@ There is **no local Supabase stack on this machine** (Docker is unavailable), so
 
 ```bash
 # Apply pending migrations (+ the seed, when migrations are applied)
-npx supabase db push --include-seed --remote="$SUPABASE_DB_URL" --yes
+npx supabase db push --include-seed --db-url="$SUPABASE_DB_URL" --yes
 
 # Apply supabase/seed.sql on its own — idempotent, safe to re-run
 npm run db:seed
@@ -45,7 +45,7 @@ npm run db:types
 npm run test:db
 ```
 
-`SUPABASE_DB_URL` is read from `.env.supabase.local` by the npm scripts; pass `--remote=` explicitly when calling the CLI.
+Supabase CLI **2.109.0** uses `--db-url=`; the older `--remote=` flag is rejected. `SUPABASE_DB_URL` is read from `.env.supabase.local` by the npm scripts; pass the same value as `--db-url=` when calling the CLI.
 
 Migrations are **append-only** files in `supabase/migrations/`. Never edit an applied migration — add a new one.
 
@@ -78,15 +78,27 @@ RLS is enabled on every table. Grants are written out explicitly in `20261211090
 | Table | `anon` | `authenticated` |
 |---|---|---|
 | `categories` | `select` all | `select` all |
-| `profiles` | `select` all | `select` all; `update (display_name, avatar_url)` own row |
+| `profiles` | `select` all | `select` all; `insert (id, display_name)` own row; `update (display_name, avatar_url)` own row |
 | `tips` | `select` all | `select` all, `insert/update/delete` own |
 | `guide_steps` | `select` all | `select` all, `insert/update` through an owned **Guide**, `delete` own |
 | `tip_likes` | none | `select/insert/delete` own |
 | `bookmarks` | none | `select/insert/delete` own |
 
-"A Member sees and manages their own reactions only." No cross-member writes; no reading another Member's bookmarks or likes. Steps may only be attached to rows whose `kind = 'guide'`; deletion stays ownership-only so an owner can still clean up steps if a row's kind changes. Profile updates are column-level, so `created_at`/`updated_at` cannot be rewritten through the API. `tip_likes` and `bookmarks` are private, so public like counts need a `security definer` view — deferred to Phase 03 (tracked in ROADMAP).
+"A Member sees and manages their own reactions only." No cross-member writes; no reading another Member's bookmarks or likes. Steps may only be attached to rows whose `kind = 'guide'`; deletion stays ownership-only so an owner can still clean up steps if a row's kind changes. Profile inserts and updates are column-level, so `created_at`/`updated_at` cannot be set or rewritten through the API. `tip_likes` and `bookmarks` are private, so public like counts need a `security definer` view — deferred to Phase 03 (tracked in ROADMAP).
 
 Never weaken RLS to unblock a feature — fix the policy or change the design.
+
+### Profile self-repair
+
+`20261212090000_profile_self_repair.sql` adds `profiles_insert_own` (`id = auth.uid()`) and `grant insert (id, display_name)`. The trigger normally creates the row, but onboarding can repair a missing profile without a client-facing `id` update. Phase 02's `saveDisplayName` selects first, then inserts or updates — an upsert would also try to update `id`, which the column grant rejects.
+
+## Auth
+
+- Email + password, with password reset by email. Email confirmation stays **on**.
+- Sign-up passes `display_name` in `raw_user_meta_data`; `handle_new_user` writes the Profile row.
+- The reset redirect is `tiptalk://reset-password`. The app accepts implicit token fragments and PKCE codes, then sets a new password.
+- Sessions persist in AsyncStorage through the Supabase client; the app only ever uses the publishable key.
+- Sign-up and reset delivery use Supabase's email service. The hosted project is rate-limited (`429 over_email_send_rate_limit`), so end-to-end email verification needs SMTP configured.
 
 ## Seed data
 
@@ -97,6 +109,8 @@ maya@tiptalk.test / noah@tiptalk.test — password: tiptalk-demo
 ```
 
 Five tips/guides, six guide steps, three likes, one bookmark. Tips and steps upsert by key so edits reach an existing database; auth rows, likes, and bookmarks stay insert-only.
+
+GoTrue scans `auth.users.confirmation_token`, `recovery_token`, `email_change_token_new`, and `email_change` into strings. They must be `''`, not `NULL`, or password grants fail with `Database error querying schema`. The seed writes empty strings and repairs older rows on conflict; `tests.create_member` follows the same shape.
 
 The accounts use a known password and are **development-only**. The project ref is public, but the publishable key is not committed; even so, remove or rotate these accounts before any production build — tracked as a Phase 07 release gate in ROADMAP.md.
 

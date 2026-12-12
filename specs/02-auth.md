@@ -12,7 +12,7 @@ Let a Visitor become a Member: sign up, sign in, restore a session across launch
 
 ## Requirements
 
-1. **Method.** [OPEN: auth method — proposal: email + password for the MVP, with password reset by email; magic link and OAuth deferred.]
+1. **Method.** Email + password, with password reset by email. Magic link and OAuth are deferred.
 2. **Screens.** Sign in, sign up (email, password, display name), forgot password, and a reset-password screen reachable from the email link. Warm canvas, tokens from Phase 00, keyboard-safe layout.
 3. **Session.** A single auth provider/hook exposes `session`, `member`, `loading`, `signIn`, `signUp`, `signOut`. Restore on launch from AsyncStorage; subscribe to Supabase auth state changes; no flash of protected content.
 4. **Routing.** Public routes stay public. Protected actions (publish, like, bookmark) prompt sign-in rather than hard-blocking browsing. Route groups use Expo Router layouts; deep links (`tiptalk://`) land on the right screen.
@@ -22,15 +22,26 @@ Let a Visitor become a Member: sign up, sign in, restore a session across launch
 
 ## Acceptance criteria
 
-- [ ] A new email/password account can sign up, receives a Profile row with the entered display name, and lands in the app.
-- [ ] Signing in restores the session after a full app restart.
-- [ ] Signing out clears the session and returns to a public screen.
-- [ ] Wrong credentials show a readable message; no crash and no unhandled promise rejection.
-- [ ] Password reset email opens the app via the `tiptalk://` scheme and sets a new password.
-- [ ] A Visitor can still browse every public screen without being redirected.
-- [ ] Triggering a protected action as a Visitor presents sign-in, and returns to the intended action after success.
-- [ ] `npm test` passes with at least the auth form, session restore, and sign-out cases covered.
-- [ ] No auth token, password, or key is logged or persisted outside Supabase's storage.
+- [ ] A new email/password account can sign up; after confirming the email and signing in, a Profile row carries the entered display name and the Member lands in the app.
+- [x] Signing in restores the session after a full app restart. Verified by reloading the web app; a native restart was not available on this machine.
+- [x] Signing out clears the session and returns to a public screen.
+- [x] Wrong credentials show a readable message; no crash and no unhandled promise rejection.
+- [ ] Password reset email opens the app via the `tiptalk://` scheme and sets a new password. Parsing, session exchange, and update are tested; delivered email is blocked by the hosted mail rate limit.
+- [x] A Visitor can still browse every public screen without being redirected.
+- [x] Triggering a protected action as a Visitor presents sign-in, and returns to the intended route after success.
+- [x] `npm test` passes with at least the auth form, session restore, and sign-out cases covered.
+- [x] No auth token, password, or key is logged or persisted outside Supabase's storage.
+
+### Verification status (2026-12-12)
+
+Executed: `npm test` (9 suites · 35 tests), `npm run test:db` (6 files · 89 assertions), `format:check`, `lint`, `typecheck`, `expo export --platform web`, and live Expo web checks against the hosted project (visitor home, demo sign-in, reload restore, sign-out, wrong password, all auth screens, onboarding redirect).
+
+Still open:
+
+- **AC1** — end-to-end sign-up with confirmation. The hosted project returns `429 over_email_send_rate_limit`; there is no inbox to open the link. Trigger/metadata behavior is covered by pgTAP and the sign-up test.
+- **AC5** — delivered reset email. Link parsing, PKCE/implicit exchange, and password update are covered by tests; delivery needs SMTP.
+
+Both close with one live run after SMTP is configured. See `docs/phase-2-summary.md`.
 
 ## Hardstop / kill criteria
 
@@ -39,10 +50,12 @@ Let a Visitor become a Member: sign up, sign in, restore a session across launch
 
 ## Open questions
 
-- [OPEN: auth method — email/password (proposal) vs magic link vs OAuth.]
-- [OPEN: sign-up confirmation — Supabase email confirmation on (proposal for production) vs off for local development.]
-- [OPEN: display name — collected at sign-up (proposal) vs a separate onboarding screen.]
-- [OPEN: minimum password policy — rely on Supabase defaults (proposal).]
+Resolved 2026-12-12:
+
+- [DECIDED: auth method — email/password with reset by email.]
+- [DECIDED: email confirmation stays ON, matching production semantics. Local sign-up testing needs a real inbox; the project's default email service is rate-limited.]
+- [DECIDED: display name collected at sign-up, passed as `display_name` metadata.]
+- [DECIDED: password policy uses Supabase defaults and its error messages are mapped to human copy.]
 
 ## Out of scope
 

@@ -53,10 +53,11 @@ npm run format:check        # Prettier check
 npx expo-doctor             # dependency/config health
 npx expo export --platform web   # bundle smoke test (CI uses this)
 
+npm test                    # Jest + React Native Testing Library
 npm run test:db             # pgTAP policy tests (hosted DB, no Docker)
 npm run db:types            # regenerate src/types/database.ts
 npm run db:seed             # re-apply supabase/seed.sql (idempotent)
-npx supabase db push --include-seed --remote="$SUPABASE_DB_URL" --yes  # migrate hosted DB
+npx supabase db push --include-seed --db-url="$SUPABASE_DB_URL" --yes  # migrate hosted DB
 ```
 
 Git is installed at `C:\Program Files\Git\cmd` on this machine; add it to PATH if a shell can't find `git`. Docker is unavailable, so Supabase commands target the hosted project and pgTAP runs through `npm run test:db`. No Android SDK or iOS simulator is available here — verify with Metro/web export and Expo Go when a device is at hand.
@@ -75,7 +76,12 @@ Git is installed at `C:\Program Files\Git\cmd` on this machine; add it to PATH i
 
 ## Testing baseline
 
-The data layer has executable policy tests: **5 files, 85 assertions** — schema, visitor access, member ownership, constraints/cascades, and the profile trigger (`npm run test:db`). Phase 02 adds Jest + RNTL for the app. Until then, "done" means lint, typecheck, `test:db` where the database changed, and the bundle checks actually ran and passed — never claimed.
+Two executable layers:
+
+- **Database:** **6 files, 89 assertions** — schema, visitor access, member ownership, constraints/cascades, the profile trigger, and profile self-repair (`npm run test:db`).
+- **App:** **9 suites, 35 tests** — auth errors, validation, redirects, provider session restore/sign-out, screens, the guard, and home states (`npm test`, Jest + RNTL 14).
+
+"Done" means `format:check`, `lint`, `typecheck`, `npm test`, `test:db` where the database changed, and the bundle checks actually ran and passed — never claimed. RNTL 14's `render`, `renderHook`, `fireEvent`, and `act` are async; await them.
 
 ## Capabilities
 
@@ -89,7 +95,7 @@ Resolved from the environment on 2026-12-11. Missing providers degrade visibly; 
 | Product review (built vs spec) | harness browser over `expo start --web` | inline checklist + screenshots |
 | Docs lookup | websearch + webfetch | Expo SDK-58 docs, Supabase docs |
 | Browser | OpenCode browser tool (web only) | manual checks, Expo Go |
-| Gate tools | `tsc`, ESLint, Prettier, `expo-doctor`, web export, `npm run test:db` | no app test runner until 02 |
+| Gate tools | `tsc`, ESLint, Prettier, `expo-doctor`, web export, `npm test`, `npm run test:db` | none |
 | Plan canvas | none installed | inline drafts |
 | Craft moves | none installed | `[OPEN-SPIKE]` degrades to `[OPEN]` |
 | Model tiers | no per-agent model routing configured | everything on the session model |

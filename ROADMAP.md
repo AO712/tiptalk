@@ -17,13 +17,15 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 
 **Phase 01 is complete** (2026-12-11) — hosted Supabase schema, RLS, seed, generated types, and 85 pgTAP assertions. See [docs/phase-1-summary.md](docs/phase-1-summary.md). Dockerless deviation from the spec is recorded there and in [docs/supabase.md](docs/supabase.md).
 
+**Phase 02 is implemented and mechanically green** (2026-12-12) — email/password auth, session restore, routing guard, profile repair, and 35 app tests. See [docs/phase-2-summary.md](docs/phase-2-summary.md). Two acceptance criteria stay open until Supabase SMTP is configured: sign-up email confirmation and reset-email delivery.
+
 ## Phases
 
 | Phase | Name | Status | In MVP | Spec |
 |---|---|---|---|---|
 | 00 | Project foundation | done | yes | [specs/00-foundation.md](specs/00-foundation.md) |
 | 01 | Data model & access rules | done | yes | [specs/01-data-model.md](specs/01-data-model.md) |
-| 02 | Authentication | planned | yes | [specs/02-auth.md](specs/02-auth.md) |
+| 02 | Authentication | in progress | yes | [specs/02-auth.md](specs/02-auth.md) |
 | 03 | Public browsing | planned | yes | [specs/03-browsing.md](specs/03-browsing.md) |
 | 04 | Authoring tips & guides | planned | yes | [specs/04-authoring.md](specs/04-authoring.md) |
 | 05 | Likes & bookmarks | planned | yes | [specs/05-engagement.md](specs/05-engagement.md) |
@@ -65,7 +67,6 @@ Removed as part of Phase 00 to honor "no anticipated dependencies"; reinstall pe
 
 Carried as `[OPEN: ...]` markers in the phase specs and raised when that phase starts:
 
-- Auth method (email/password vs magic link vs OAuth) — Phase 02.
 - Public like counts. `tip_likes`/`bookmarks` are private to each Member, so the feed cannot count likes from a client read. Phase 03 adds a `security definer` view (or equivalent) that exposes counts only. Do not loosen the likes policy to solve this.
 - Step reordering. `guide_steps` has an immediate `unique (tip_id, position)`, so Phase 04 must renumber in two statements or move to a deferred constraint. Decide when the editor lands.
 - Release hygiene. Remove or rotate the seeded demo accounts (`maya@tiptalk.test`, `noah@tiptalk.test`, password `tiptalk-demo`) before any production build — Phase 07 gate.
