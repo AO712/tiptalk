@@ -34,7 +34,7 @@ Implemented 2026-12-12. Mechanically green and verified live on Expo web against
 | `npm run lint` | passed, 0 warnings |
 | `npm run typecheck` | passed |
 | `npx expo export --platform web` | passed; auth routes bundled |
-| `npx expo-doctor` | 18/20; package versions aligned. The two failures are network lookups (`exp.host`, React Native Directory), not project findings |
+| `npx expo-doctor` | 20/20 passed after `expo install --fix` aligned Expo 58.1.3 and Expo Router 58.1.0 |
 | Live web — visitor | home renders; Sign in / Create account |
 | Live web — sign-in | `maya@tiptalk.test` signs in; home shows "Welcome back, Maya Chen." |
 | Live web — restore | full reload keeps the session and signed-in home |
