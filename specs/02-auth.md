@@ -45,6 +45,8 @@ Both close with one live run after SMTP is configured. See `docs/phase-2-summary
 
 **Review cycle (2026-12-12):** the fresh-context panel found and the build fixed seven must-fixes — auth-callback deadlock, unrestored-session rejection, offline sign-out, blank-name repair, PKCE-only links (implicit tokens ignored), crash-proof link parsing, and a stray 8-character rule. Re-run after the fixes: 43 tests, 89 assertions, lint, typecheck, format, web export, and live sign-in/restore/sign-out.
 
+**Close (2026-12-12):** Phase 02 is marked done with **AC1 and AC5 accepted as open external blockers**. They close with one live confirmation email and one live reset email after SMTP is configured; sign-up also needs `emailRedirectTo` added. No other criterion is outstanding.
+
 ## Hardstop / kill criteria
 
 - Email delivery is required to verify anything (confirmation links) and is not configured → stop and ask for the Supabase email settings rather than disabling confirmation silently.

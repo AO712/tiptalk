@@ -20,3 +20,4 @@ Rejected: local Supabase (no Docker), dashboard edits (unreproducible), and skip
 - The hosted database is shared state: test helpers and seed demo accounts persist, and a mistake is not one `db reset` away from repair.
 - The runner is project code that must stay correct (TAP parsing, rollback). It is not the official `pg_prove`.
 - The demo accounts must be removed before production; tracked as a Phase 07 gate.
+- Update (2026-12-12): Supabase CLI **2.109.0** removed `--remote=`; migrations now use `db push --db-url=…` (see `docs/supabase.md`). The decision above is unchanged.

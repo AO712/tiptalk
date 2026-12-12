@@ -17,7 +17,7 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 
 **Phase 01 is complete** (2026-12-11) — hosted Supabase schema, RLS, seed, generated types, and 85 pgTAP assertions. See [docs/phase-1-summary.md](docs/phase-1-summary.md). Dockerless deviation from the spec is recorded there and in [docs/supabase.md](docs/supabase.md).
 
-**Phase 02 is implemented and mechanically green** (2026-12-12) — email/password auth, session restore, routing guard, profile repair, and 43 app tests. See [docs/phase-2-summary.md](docs/phase-2-summary.md). Two acceptance criteria stay open until Supabase SMTP is configured: sign-up email confirmation and reset-email delivery.
+**Phase 02 is complete** (closed 2026-12-12) — email/password auth, session restore, routing guard, profile repair, and 43 app tests. Review findings were fixed in a second pass. See [docs/phase-2-summary.md](docs/phase-2-summary.md) and [ADR 0004](docs/adr/0004-email-password-auth-pkce.md). **Two acceptance criteria remain open as external blockers:** sign-up confirmation and reset delivery need Supabase SMTP; everything they depend on is tested.
 
 ## Phases
 
@@ -25,7 +25,7 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 |---|---|---|---|---|
 | 00 | Project foundation | done | yes | [specs/00-foundation.md](specs/00-foundation.md) |
 | 01 | Data model & access rules | done | yes | [specs/01-data-model.md](specs/01-data-model.md) |
-| 02 | Authentication | in progress | yes | [specs/02-auth.md](specs/02-auth.md) |
+| 02 | Authentication | done | yes | [specs/02-auth.md](specs/02-auth.md) |
 | 03 | Public browsing | planned | yes | [specs/03-browsing.md](specs/03-browsing.md) |
 | 04 | Authoring tips & guides | planned | yes | [specs/04-authoring.md](specs/04-authoring.md) |
 | 05 | Likes & bookmarks | planned | yes | [specs/05-engagement.md](specs/05-engagement.md) |
