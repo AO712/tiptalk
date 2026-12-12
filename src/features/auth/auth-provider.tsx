@@ -18,13 +18,15 @@ type AuthContextValue = {
   member: Member | null;
   loading: boolean;
   memberLoading: boolean;
+  /** True when the profile read for the current session failed. */
+  memberFailed: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (input: SignUpInput) => Promise<SignUpResult>;
   signOut: () => Promise<void>;
   refreshMember: () => Promise<void>;
 };
 
-type ProfileState = { userId: string; member: Member | null };
+type ProfileState = { userId: string; member: Member | null; failed: boolean };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -44,6 +46,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
   // it keeps `memberLoading` honest while the first read is in flight.
   const member = userId && profile?.userId === userId ? profile.member : null;
   const memberLoading = Boolean(userId) && profile?.userId !== userId;
+  // A failed read is not the same as "no profile": the repair step must not
+  // fire on a network blip, or a signed-in Member gets bounced into onboarding.
+  const memberFailed = Boolean(userId) && profile?.userId === userId && profile.failed;
 
   // Restore once, then follow auth events. The callback only stores the
   // session: Supabase runs it under its auth lock, so querying another table
@@ -86,11 +91,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
     fetchMember(userId)
       .then((next) => {
-        if (active) setProfile({ userId, member: next });
+        if (active) setProfile({ userId, member: next, failed: false });
       })
       .catch(() => {
-        // A profile read failure must not lock the person out of the app.
-        if (active) setProfile({ userId, member: null });
+        // A profile read failure must not lock the person out of the app, and
+        // it must not look like "you have no profile" either.
+        if (active) setProfile({ userId, member: null, failed: true });
       });
 
     return () => {
@@ -146,9 +152,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
     if (!userId) return;
 
     try {
-      setProfile({ userId, member: await fetchMember(userId) });
+      setProfile({ userId, member: await fetchMember(userId), failed: false });
     } catch {
-      setProfile({ userId, member: null });
+      setProfile({ userId, member: null, failed: true });
     }
   }, [userId]);
 
@@ -158,12 +164,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
       member,
       loading,
       memberLoading,
+      memberFailed,
       signIn,
       signUp,
       signOut,
       refreshMember,
     }),
-    [session, member, loading, memberLoading, signIn, signUp, signOut, refreshMember],
+    [session, member, loading, memberLoading, memberFailed, signIn, signUp, signOut, refreshMember],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

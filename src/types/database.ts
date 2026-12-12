@@ -134,7 +134,21 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "tip_like_counts": {
+                  Row: {
+                    "likes": number | null,"tip_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "tip_likes_tip_id_fkey"
+      columns: ["tip_id"]
+isOneToOne: false
+      referencedRelation: "tips"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             [_ in never]: never

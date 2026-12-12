@@ -49,7 +49,14 @@ select col_is_pk(
 );
 
 -- Indexes for the documented read paths ------------------------------------
-select has_index('public', 'tips', 'tips_category_created_idx', 'feed reads by category, newest first');
+-- Phase 03 widened this one to carry the id tiebreaker (see
+-- 20261212130000_phase03_drop_superseded_index.sql).
+select has_index(
+  'public',
+  'tips',
+  'tips_category_created_id_idx',
+  'feed reads by category, newest first'
+);
 select has_index('public', 'tips', 'tips_author_idx', 'author content listing');
 select has_index(
   'public',
