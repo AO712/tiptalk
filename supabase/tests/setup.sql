@@ -21,6 +21,10 @@ begin
     email_confirmed_at,
     raw_app_meta_data,
     raw_user_meta_data,
+    confirmation_token,
+    recovery_token,
+    email_change_token_new,
+    email_change,
     created_at,
     updated_at
   )
@@ -34,6 +38,7 @@ begin
     now(),
     '{"provider":"email","providers":["email"]}'::jsonb,
     jsonb_build_object('display_name', p_display_name),
+    '', '', '', '',
     now(),
     now()
   )

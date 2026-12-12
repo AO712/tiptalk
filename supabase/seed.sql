@@ -6,9 +6,14 @@
 --
 -- Everything here is idempotent so re-applying the seed is harmless.
 
+-- GoTrue scans the token columns into strings, so they must be '' rather than
+-- NULL; inserting a user without them makes password grants fail with
+-- "Database error querying schema". The on-conflict arm repairs seeded rows
+-- created before this was understood.
 insert into auth.users (
   id, instance_id, aud, role, email, encrypted_password,
   email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+  confirmation_token, recovery_token, email_change_token_new, email_change,
   created_at, updated_at
 )
 values
@@ -22,6 +27,7 @@ values
     now(),
     '{"provider":"email","providers":["email"]}'::jsonb,
     '{"display_name":"Maya Chen"}'::jsonb,
+    '', '', '', '',
     now(),
     now()
   ),
@@ -35,10 +41,15 @@ values
     now(),
     '{"provider":"email","providers":["email"]}'::jsonb,
     '{"display_name":"Noah Idris"}'::jsonb,
+    '', '', '', '',
     now(),
     now()
   )
-on conflict (id) do nothing;
+on conflict (id) do update
+  set confirmation_token = excluded.confirmation_token,
+      recovery_token = excluded.recovery_token,
+      email_change_token_new = excluded.email_change_token_new,
+      email_change = excluded.email_change;
 
 insert into auth.identities (
   id, provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at
