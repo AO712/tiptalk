@@ -96,7 +96,7 @@ Never weaken RLS to unblock a feature — fix the policy or change the design.
 
 - Email + password, with password reset by email. Email confirmation stays **on**.
 - Sign-up passes `display_name` in `raw_user_meta_data`; `handle_new_user` writes the Profile row.
-- The reset redirect is `tiptalk://reset-password`. The app accepts implicit token fragments and PKCE codes, then sets a new password.
+- The reset redirect is `tiptalk://reset-password`. The app honours PKCE codes only, then sets a new password.
 - Sessions persist in AsyncStorage through the Supabase client; the app only ever uses the publishable key.
 - Sign-up and reset delivery use Supabase's email service. The hosted project is rate-limited (`429 over_email_send_rate_limit`), so end-to-end email verification needs SMTP configured.
 

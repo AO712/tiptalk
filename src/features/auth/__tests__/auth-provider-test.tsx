@@ -29,11 +29,12 @@ function fakeSupabase(initialSession: Session | null) {
 }
 
 function Probe() {
-  const { session: current, member, loading, signOut } = useAuth();
+  const { session: current, member, loading, memberLoading, signOut } = useAuth();
 
   return (
     <>
       <Text>{loading ? "loading" : current ? `in:${member?.displayName ?? "none"}` : "out"}</Text>
+      <Text>{`member-loading:${String(memberLoading)}`}</Text>
       <Pressable accessibilityLabel="sign-out" onPress={() => void signOut()}>
         <Text>Sign out</Text>
       </Pressable>
@@ -74,7 +75,70 @@ test("starts signed out when there is no session", async () => {
   );
 
   await waitFor(() => expect(screen.getByText("out")).toBeTruthy());
+  expect(screen.getByText("member-loading:false")).toBeTruthy();
   expect(fetchMember).not.toHaveBeenCalled();
+});
+
+test("keeps member loading until the Profile read settles", async () => {
+  let resolveMember: (value: unknown) => void = () => undefined;
+  (getSupabase as jest.Mock).mockReturnValue(fakeSupabase(session));
+  (fetchMember as jest.Mock).mockReturnValue(
+    new Promise((resolve) => {
+      resolveMember = resolve;
+    }),
+  );
+
+  await render(
+    <AuthProvider>
+      <Probe />
+    </AuthProvider>,
+  );
+  await waitFor(() => expect(screen.getByText("member-loading:true")).toBeTruthy());
+
+  await act(async () => {
+    resolveMember({ id: "user-1", displayName: "Maya", avatarUrl: null });
+  });
+
+  await waitFor(() => expect(screen.getByText("member-loading:false")).toBeTruthy());
+});
+
+test("settles when the stored session cannot be read", async () => {
+  const supabase = fakeSupabase(null);
+  supabase.auth.getSession.mockRejectedValue(new Error("storage unavailable"));
+  (getSupabase as jest.Mock).mockReturnValue(supabase);
+
+  await render(
+    <AuthProvider>
+      <Probe />
+    </AuthProvider>,
+  );
+
+  await waitFor(() => expect(screen.getByText("out")).toBeTruthy());
+});
+
+test("clears the local session when revocation fails", async () => {
+  const supabase = fakeSupabase(session);
+  supabase.auth.signOut
+    .mockResolvedValueOnce({ error: new Error("offline") })
+    .mockResolvedValueOnce({ error: null });
+  (getSupabase as jest.Mock).mockReturnValue(supabase);
+  (fetchMember as jest.Mock).mockResolvedValue({
+    id: "user-1",
+    displayName: "Maya",
+    avatarUrl: null,
+  });
+
+  await render(
+    <AuthProvider>
+      <Probe />
+    </AuthProvider>,
+  );
+  await waitFor(() => expect(screen.getByText("in:Maya")).toBeTruthy());
+
+  await fireEvent.press(screen.getByLabelText("sign-out"));
+
+  await waitFor(() => expect(screen.getByText("out")).toBeTruthy());
+  expect(supabase.auth.signOut).toHaveBeenLastCalledWith({ scope: "local" });
 });
 
 test("reacts to auth state changes", async () => {
@@ -119,4 +183,29 @@ test("signing out clears the session and member", async () => {
 
   await waitFor(() => expect(screen.getByText("out")).toBeTruthy());
   expect(supabase.auth.signOut).toHaveBeenCalled();
+});
+
+test("clears state even when signOut throws", async () => {
+  const supabase = fakeSupabase(session);
+  supabase.auth.signOut
+    .mockRejectedValueOnce(new Error("lock timeout"))
+    .mockResolvedValueOnce({ error: null });
+  (getSupabase as jest.Mock).mockReturnValue(supabase);
+  (fetchMember as jest.Mock).mockResolvedValue({
+    id: "user-1",
+    displayName: "Maya",
+    avatarUrl: null,
+  });
+
+  await render(
+    <AuthProvider>
+      <Probe />
+    </AuthProvider>,
+  );
+  await waitFor(() => expect(screen.getByText("in:Maya")).toBeTruthy());
+
+  await fireEvent.press(screen.getByLabelText("sign-out"));
+
+  await waitFor(() => expect(screen.getByText("out")).toBeTruthy());
+  expect(supabase.auth.signOut).toHaveBeenLastCalledWith({ scope: "local" });
 });

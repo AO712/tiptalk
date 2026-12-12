@@ -39,9 +39,11 @@ Executed: `npm test` (9 suites · 35 tests), `npm run test:db` (6 files · 89 as
 Still open:
 
 - **AC1** — end-to-end sign-up with confirmation. The hosted project returns `429 over_email_send_rate_limit`; there is no inbox to open the link. Trigger/metadata behavior is covered by pgTAP and the sign-up test.
-- **AC5** — delivered reset email. Link parsing, PKCE/implicit exchange, and password update are covered by tests; delivery needs SMTP.
+- **AC5** — delivered reset email. Link parsing, PKCE exchange, and password update are covered by tests; delivery needs SMTP.
 
 Both close with one live run after SMTP is configured. See `docs/phase-2-summary.md`.
+
+**Review cycle (2026-12-12):** the fresh-context panel found and the build fixed seven must-fixes — auth-callback deadlock, unrestored-session rejection, offline sign-out, blank-name repair, PKCE-only links (implicit tokens ignored), crash-proof link parsing, and a stray 8-character rule. Re-run after the fixes: 43 tests, 89 assertions, lint, typecheck, format, web export, and live sign-in/restore/sign-out.
 
 ## Hardstop / kill criteria
 

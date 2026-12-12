@@ -17,7 +17,7 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 
 **Phase 01 is complete** (2026-12-11) — hosted Supabase schema, RLS, seed, generated types, and 85 pgTAP assertions. See [docs/phase-1-summary.md](docs/phase-1-summary.md). Dockerless deviation from the spec is recorded there and in [docs/supabase.md](docs/supabase.md).
 
-**Phase 02 is implemented and mechanically green** (2026-12-12) — email/password auth, session restore, routing guard, profile repair, and 35 app tests. See [docs/phase-2-summary.md](docs/phase-2-summary.md). Two acceptance criteria stay open until Supabase SMTP is configured: sign-up email confirmation and reset-email delivery.
+**Phase 02 is implemented and mechanically green** (2026-12-12) — email/password auth, session restore, routing guard, profile repair, and 43 app tests. See [docs/phase-2-summary.md](docs/phase-2-summary.md). Two acceptance criteria stay open until Supabase SMTP is configured: sign-up email confirmation and reset-email delivery.
 
 ## Phases
 

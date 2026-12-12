@@ -8,14 +8,18 @@ import { Screen } from "@/components/ui/screen";
 import { useAuth } from "@/features/auth/auth-provider";
 
 export default function Index() {
-  const { session, member, loading, signOut } = useAuth();
+  const { session, member, loading, memberLoading, signOut } = useAuth();
 
-  // A signed-in person without a Profile row lands on the repair step first.
+  // A signed-in person without a Profile row, or with a blank name, lands on
+  // the repair step first. Wait for the profile read so a fresh sign-in does
+  // not bounce through onboarding.
   useEffect(() => {
-    if (!loading && session && !member) router.replace("/onboarding");
-  }, [loading, member, session]);
+    if (!loading && !memberLoading && session && (!member || !member.displayName)) {
+      router.replace("/onboarding");
+    }
+  }, [loading, member, memberLoading, session]);
 
-  if (loading) {
+  if (loading || (session && memberLoading)) {
     return (
       <Screen className="justify-center">
         <AppText variant="caption">Loading…</AppText>
@@ -37,7 +41,7 @@ export default function Index() {
 
       {session ? (
         <View className="mt-8 gap-3">
-          <AppText variant="subtitle">Welcome back, {member?.displayName ?? "Member"}.</AppText>
+          <AppText variant="subtitle">Welcome back, {member?.displayName || "Member"}.</AppText>
           <Button label="Sign out" variant="secondary" onPress={() => void signOut()} />
         </View>
       ) : (

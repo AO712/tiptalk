@@ -17,11 +17,14 @@ type AuthContextValue = {
   session: Session | null;
   member: Member | null;
   loading: boolean;
+  memberLoading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (input: SignUpInput) => Promise<SignUpResult>;
   signOut: () => Promise<void>;
   refreshMember: () => Promise<void>;
 };
+
+type ProfileState = { userId: string; member: Member | null };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -31,98 +34,136 @@ const AuthContext = createContext<AuthContextValue | null>(null);
  */
 export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
-  const [member, setMember] = useState<Member | null>(null);
+  const [profile, setProfile] = useState<ProfileState | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const loadMember = useCallback(async (next: Session | null) => {
-    if (!next) {
-      setMember(null);
-      return;
-    }
+  const userId = session?.user.id ?? null;
 
-    try {
-      setMember(await fetchMember(next.user.id));
-    } catch {
-      // A profile read failure must not lock the person out of the app.
-      setMember(null);
-    }
-  }, []);
+  // The Profile belongs to exactly one session. Tagging it with the user id
+  // means a signed-out state or a different Member never sees a stale row, and
+  // it keeps `memberLoading` honest while the first read is in flight.
+  const member = userId && profile?.userId === userId ? profile.member : null;
+  const memberLoading = Boolean(userId) && profile?.userId !== userId;
 
+  // Restore once, then follow auth events. The callback only stores the
+  // session: Supabase runs it under its auth lock, so querying another table
+  // from inside it is a deadlock hazard.
   useEffect(() => {
     const supabase = getSupabase();
     let active = true;
 
-    const apply = async (next: Session | null) => {
-      if (!active) return;
-      setSession(next);
-      await loadMember(next);
-      if (active) setLoading(false);
-    };
-
-    void supabase.auth.getSession().then(({ data }) => apply(data.session));
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active) setSession(data.session);
+      })
+      .catch(() => {
+        // A broken stored session must not pin the splash screen forever.
+        if (active) setSession(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
     const { data } = supabase.auth.onAuthStateChange((_event, next) => {
-      void apply(next);
+      setSession(next);
+      setLoading(false);
     });
 
     return () => {
       active = false;
       data.subscription.unsubscribe();
     };
-  }, [loadMember]);
+  }, []);
 
-  const signIn = useCallback(
-    async (email: string, password: string) => {
-      const { data, error } = await getSupabase().auth.signInWithPassword({
-        email: email.trim(),
-        password,
+  // The Profile follows the session, outside the auth callback. Keying on the
+  // user id means a refreshed token does not refetch, and the `active` flag
+  // keeps a slow response from landing after the session already changed.
+  useEffect(() => {
+    if (!userId) return;
+
+    let active = true;
+
+    fetchMember(userId)
+      .then((next) => {
+        if (active) setProfile({ userId, member: next });
+      })
+      .catch(() => {
+        // A profile read failure must not lock the person out of the app.
+        if (active) setProfile({ userId, member: null });
       });
 
-      if (error) throw error;
+    return () => {
+      active = false;
+    };
+  }, [userId]);
 
-      setSession(data.session);
-      await loadMember(data.session);
-      setLoading(false);
-    },
-    [loadMember],
-  );
+  const signIn = useCallback(async (email: string, password: string) => {
+    const { data, error } = await getSupabase().auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
 
-  const signUp = useCallback(
-    async (input: SignUpInput): Promise<SignUpResult> => {
-      const { data, error } = await getSupabase().auth.signUp({
-        email: input.email.trim(),
-        password: input.password,
-        options: { data: { display_name: input.displayName.trim() } },
-      });
-
-      if (error) throw error;
-
-      if (data.session) {
-        setSession(data.session);
-        await loadMember(data.session);
-        setLoading(false);
-      }
-
-      return { needsConfirmation: !data.session };
-    },
-    [loadMember],
-  );
-
-  const signOut = useCallback(async () => {
-    const { error } = await getSupabase().auth.signOut();
     if (error) throw error;
 
-    setSession(null);
-    setMember(null);
+    setSession(data.session);
+  }, []);
+
+  const signUp = useCallback(async (input: SignUpInput): Promise<SignUpResult> => {
+    const { data, error } = await getSupabase().auth.signUp({
+      email: input.email.trim(),
+      password: input.password,
+      options: { data: { display_name: input.displayName.trim() } },
+    });
+
+    if (error) throw error;
+
+    if (data.session) setSession(data.session);
+
+    return { needsConfirmation: !data.session };
+  }, []);
+
+  const signOut = useCallback(async () => {
+    const supabase = getSupabase();
+
+    try {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        // Server revocation can fail offline. Drop the local session anyway so
+        // the device is not left signed in; the next launch starts fresh.
+        await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+      }
+    } catch {
+      await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+    } finally {
+      setSession(null);
+      setProfile(null);
+    }
   }, []);
 
   const refreshMember = useCallback(async () => {
-    await loadMember(session);
-  }, [loadMember, session]);
+    if (!userId) return;
+
+    try {
+      setProfile({ userId, member: await fetchMember(userId) });
+    } catch {
+      setProfile({ userId, member: null });
+    }
+  }, [userId]);
 
   const value = useMemo(
-    () => ({ session, member, loading, signIn, signUp, signOut, refreshMember }),
-    [session, member, loading, signIn, signUp, signOut, refreshMember],
+    () => ({
+      session,
+      member,
+      loading,
+      memberLoading,
+      signIn,
+      signUp,
+      signOut,
+      refreshMember,
+    }),
+    [session, member, loading, memberLoading, signIn, signUp, signOut, refreshMember],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

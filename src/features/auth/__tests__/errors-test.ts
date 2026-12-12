@@ -21,7 +21,7 @@ describe("authErrorMessage", () => {
 
   test("explains a weak password", () => {
     expect(authErrorMessage({ code: "weak_password", message: "Password is too weak" })).toBe(
-      "That password is too weak. Use at least 8 characters.",
+      "That password is too weak. Choose a longer one.",
     );
   });
 
@@ -44,6 +44,15 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage({ message: "Auth session missing!" })).toBe(
       "Open the reset link from your email first.",
     );
+  });
+
+  test("treats a link opened on another device as expired", () => {
+    expect(
+      authErrorMessage({
+        code: "pkce_code_verifier_not_found",
+        message: "PKCE code verifier not found in storage",
+      }),
+    ).toBe("That link is invalid or has expired. Request a new one.");
   });
 
   test("explains an offline device", () => {

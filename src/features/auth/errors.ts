@@ -28,14 +28,18 @@ export function authErrorMessage(error: unknown): string {
   }
 
   if (code === "weak_password" || /password.*(weak|too short|at least)/i.test(message)) {
-    return "That password is too weak. Use at least 8 characters.";
+    return "That password is too weak. Choose a longer one.";
   }
 
   if (code === "over_email_send_rate_limit" || /rate limit/i.test(message)) {
     return "Too many emails sent. Try again in a few minutes.";
   }
 
-  if (code === "otp_expired" || /expired|invalid.*(token|link)/i.test(message)) {
+  if (
+    code === "otp_expired" ||
+    code === "pkce_code_verifier_not_found" ||
+    /expired|invalid.*(token|link)/i.test(message)
+  ) {
     return "That link is invalid or has expired. Request a new one.";
   }
 

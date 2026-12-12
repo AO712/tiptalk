@@ -25,6 +25,11 @@ export function getSupabase(): SupabaseClient<Database> {
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false,
+        // PKCE for email links. The implicit flow accepts raw access/refresh
+        // tokens from any deep link, which lets a hostile link sign the device
+        // into the sender's account. A PKCE code is bound to the verifier this
+        // client stored when it requested the email.
+        flowType: "pkce",
       },
     });
   }

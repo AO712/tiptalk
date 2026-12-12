@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { router } from "expo-router";
 
 import HomeScreen from "../../../../app/index";
 import { useAuth } from "../auth-provider";
@@ -32,6 +33,7 @@ test("a Member sees their name and can sign out", async () => {
     session: { user: { id: "user-1" } },
     member: { id: "user-1", displayName: "Maya Chen", avatarUrl: null },
     loading: false,
+    memberLoading: false,
     signOut,
   });
 
@@ -40,4 +42,32 @@ test("a Member sees their name and can sign out", async () => {
   expect(screen.getByText(/Maya Chen/)).toBeTruthy();
   await fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
   expect(signOut).toHaveBeenCalled();
+});
+
+test("sends a Member with a blank name to onboarding", async () => {
+  mockUseAuth.mockReturnValue({
+    session: { user: { id: "user-1" } },
+    member: { id: "user-1", displayName: "", avatarUrl: null },
+    loading: false,
+    memberLoading: false,
+    signOut: jest.fn(),
+  });
+
+  await render(<HomeScreen />);
+
+  expect(router.replace).toHaveBeenCalledWith("/onboarding");
+});
+
+test("waits for the profile read before redirecting a fresh sign-in", async () => {
+  mockUseAuth.mockReturnValue({
+    session: { user: { id: "user-1" } },
+    member: null,
+    loading: false,
+    memberLoading: true,
+    signOut: jest.fn(),
+  });
+
+  await render(<HomeScreen />);
+
+  expect(router.replace).not.toHaveBeenCalled();
 });

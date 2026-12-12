@@ -79,7 +79,7 @@ Git is installed at `C:\Program Files\Git\cmd` on this machine; add it to PATH i
 Two executable layers:
 
 - **Database:** **6 files, 89 assertions** — schema, visitor access, member ownership, constraints/cascades, the profile trigger, and profile self-repair (`npm run test:db`).
-- **App:** **9 suites, 35 tests** — auth errors, validation, redirects, provider session restore/sign-out, screens, the guard, and home states (`npm test`, Jest + RNTL 14).
+- **App:** **9 suites, 43 tests** — auth errors, validation, redirects, provider session restore/sign-out, screens, the guard, and home states (`npm test`, Jest + RNTL 14).
 
 "Done" means `format:check`, `lint`, `typecheck`, `npm test`, `test:db` where the database changed, and the bundle checks actually ran and passed — never claimed. RNTL 14's `render`, `renderHook`, `fireEvent`, and `act` are async; await them.
 

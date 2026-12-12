@@ -26,9 +26,7 @@ export default function ResetPasswordScreen() {
     if (!url || handledUrl.current === url) return;
 
     const redirect = parseAuthRedirect(url);
-    const hasPayload = Boolean(
-      redirect.error || redirect.code || (redirect.accessToken && redirect.refreshToken),
-    );
+    const hasPayload = Boolean(redirect.error || redirect.code);
     if (!hasPayload) return;
 
     handledUrl.current = url;
@@ -41,10 +39,6 @@ export default function ResetPasswordScreen() {
   async function submit() {
     if (!password) {
       setError("Enter a new password.");
-      return;
-    }
-    if (password.length < 8) {
-      setError("Use at least 8 characters.");
       return;
     }
     if (password !== confirmation) {
