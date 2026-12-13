@@ -23,6 +23,8 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 
 **Phase 04 is complete** (2026-12-13) — Tip/Guide authoring with Zod validation, a Steps editor, immediate publish, My content, and author-only edit/delete; 175 app tests and 110 pgTAP assertions. See [ADR 0005](docs/adr/0005-authoring-steps-no-drafts-no-images.md) and [specs/04-authoring.md](specs/04-authoring.md).
 
+**Phase 05 is complete** (2026-12-13) — optimistic likes and bookmarks on cards and detail, a Saved tab, and a signed-out → sign-in → auto-complete flow; 213 app tests. No database change (the likes/bookmarks schema and RLS already existed). See [ADR 0006](docs/adr/0006-engagement-server-state.md) and [specs/05-engagement.md](specs/05-engagement.md).
+
 ## Phases
 
 | Phase | Name | Status | In MVP | Spec |
@@ -32,7 +34,7 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 | 02 | Authentication | done | yes | [specs/02-auth.md](specs/02-auth.md) |
 | 03 | Public browsing | done | yes | [specs/03-browsing.md](specs/03-browsing.md) |
 | 04 | Authoring tips & guides | done | yes | [specs/04-authoring.md](specs/04-authoring.md) |
-| 05 | Likes & bookmarks | planned | yes | [specs/05-engagement.md](specs/05-engagement.md) |
+| 05 | Likes & bookmarks | done | yes | [specs/05-engagement.md](specs/05-engagement.md) |
 | 06 | Profile & my content | planned | yes | [specs/06-profile.md](specs/06-profile.md) |
 | 07 | Hardening & release | planned | no | [specs/07-hardening.md](specs/07-hardening.md) |
 

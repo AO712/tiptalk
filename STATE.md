@@ -1,31 +1,30 @@
 # State
 
-Last updated: 2026-12-13 · Branch: main (HEAD `d9ed61a` = `origin/main`; Phase 04 uncommitted)
+Last updated: 2026-12-13 · Branch: main (HEAD `3983fe7` = `origin/main`; Phase 05 uncommitted)
 
 ## Current state
 
-- **Phases 00–04 are complete.** Phase 02 closed with two acceptance criteria open as external blockers. Phase 03 shipped feed + detail. Phase 04 (authoring) is green across the full gate and awaiting the human's commit/merge.
-- **Phase 04 shipped:** Tip/Guide authoring via the Create tab — kind toggle, Category picker, Zod validation (title 3–80, Tip body 10–500, Guide intro 10–600, step 3–280, 1–20 steps), ordered Steps editor (add/remove/up/down), immediate publish (no drafts), My content list with edit/delete, author-only edit/delete on the detail screen with confirmation, dirty-form guard via `usePreventRemove`, retry on failure, duplicate-submit guard. Guide Steps are saved by delete-then-insert at positions `1..n` (see ADR 0005). RLS already enforced authoring; `08-authoring.test.sql` proves it. No images, no DB migration this phase.
-- New packages: `react-hook-form` 7.93.0, `@hookform/resolvers` 7.0.16, `zod` 4.6.7.
+- **Phases 00–05 are complete.** Phase 04 is committed and pushed (`2be38ec` deps, `e9ad56c` feature, `3983fe7` docs). Phase 05 (likes & bookmarks) is green across the full gate and awaiting the human's commit/merge.
+- **Phase 05 shipped:** optimistic like/unlike and bookmark/unbookmark on feed cards, Saved cards, and detail; a Saved tab (newest saved first, empty state, unsave removes immediately); a signed-out tap routes to sign-in and auto-completes the action on the item. One source of truth: `useMyLikes`/`useMyBookmarks` "mine" sets + optimistic ±1 on counts, reconciled by invalidation (see ADR 0006). No database change — the likes/bookmarks schema, PK uniqueness, and RLS already existed.
+- **Phase 04 shipped** (context): Tip/Guide authoring, Zod validation, Steps editor, immediate publish, My content, author-only edit/delete (ADR 0005).
 - Expo **58.1.3**, Expo Router **58.1.0**, React Native **0.88.2**, React **19.3.0**.
 
 ## Gates at head
 
-- `npm test` → **21 suites · 175 tests**.
-- `npm run test:db` → **8 files · 110 assertions**.
+- `npm test` → **28 suites · 213 tests**.
+- `npm run test:db` → **8 files · 110 assertions** (unchanged; Phase 05 touched no schema).
 - `format:check`, `lint`, `typecheck`, `expo export --platform web` → pass.
-- Review panel for Phase 04: inline (all five fresh-context judges errored on the free usage limit); four bars run inline — no must-fix findings.
 
 ## In flight
 
-- **Phase 04 is done but uncommitted.** Working tree dirty: `app/(tabs)/create/**`, `app/tip/edit/[id].tsx`, `src/features/editor/**`, edits to `app/(tabs)/_layout.tsx`, `jest.setup.ts`, `src/components/ui/{button,text-button}.tsx`, `src/features/tips/**`, `supabase/tests/database/08-authoring.test.sql`, `package.json`/lock, plus docs (`CLAUDE.md`, `ROADMAP.md`, `specs/04-authoring.md`, `docs/adr/0005-*.md`, `STATE.md`).
+- **Phase 05 is done but uncommitted.** Working tree dirty: new `src/features/likes/**`, `src/features/bookmarks/**`, `src/features/engagement/**`; edits to `src/features/feed/**` (tip-card, engagement-card, feed-screen, saved-screen + tests), `src/features/tips/tip-detail-screen.tsx` and its test, plus docs (`CLAUDE.md`, `ROADMAP.md`, `specs/05-engagement.md`, `docs/adr/0006-*.md`, `STATE.md`).
 - `docs/dump.md` stays untracked.
 - No dev server or Metro running; `dist/` is a local export, gitignored.
 
 ## Next steps
 
-1. **Commit Phase 04** (human's call): stage everything except `docs/dump.md`, using a phase-scoped message, then push `main`.
-2. **Phase 05 — Likes & bookmarks** (`specs/05-engagement.md`), which Phase 04 unblocked (the like/save buttons on detail already exist and gate on session).
+1. **Commit Phase 05** (human's call): stage everything except `docs/dump.md`, phase-scoped message(s), then push `main`.
+2. **Phase 06 — Profile & my content** (`specs/06-profile.md`), unblocked by Phase 04/05.
 3. **Close AC1/AC5 from Phase 02:** configure SMTP in Supabase, add `emailRedirectTo` to sign-up, verify one live sign-up and one reset.
 4. **Rotate the hosted DB password** (leaked into a 2026-12-12 transcript); update `.env.supabase.local` afterwards.
 
@@ -35,5 +34,5 @@ Last updated: 2026-12-13 · Branch: main (HEAD `d9ed61a` = `origin/main`; Phase 
 - **Security:** rotate the database password (leaked 2026-12-12, absent from git).
 - No Docker: use `npm run test:db` (CLI 2.109.0 needs `--db-url=`). No Android SDK / iOS simulator; device checks are Expo Go / web.
 - Demo accounts (`maya@tiptalk.test`, `noah@tiptalk.test`, `tiptalk-demo`) live until Phase 07.
-- Accepted trade-off (ADR 0005): a failed Guide step re-insert after delete leaves zero Steps for that save; the author retries.
+- Accepted trade-offs: a failed Guide step re-insert leaves zero Steps for that save (ADR 0005); a Visitor reaching sign-up instead of sign-in drops the pending like/bookmark (ADR 0006).
 - Follow-ups deferred from Phase 03: PostgREST embedding for category/author lookups; `limit(21)` to avoid a spurious cursor on an exactly-full final page.

@@ -21,14 +21,14 @@ Close the loop between reading and keeping: a Member can like a Tip or Guide, bo
 
 ## Acceptance criteria
 
-- [ ] Liking updates the count immediately, persists after restart, and unliking reverses it.
-- [ ] A failed like shows a message and restores the previous count.
-- [ ] Bookmarking from detail appears in Saved without a manual refresh.
-- [ ] Unbookmarking removes the item from Saved immediately and flips the detail control.
-- [ ] A Visitor tapping like or bookmark reaches the auth flow; returning completes the original action.
-- [ ] The same item's like state agrees between feed, detail, and Saved at all times.
-- [ ] A duplicate like or bookmark is rejected by the database, not merely hidden by the UI.
-- [ ] `npm test` covers optimistic success, rollback, and the Visitor prompt.
+- [x] Liking updates the count immediately, persists after restart, and unliking reverses it.
+- [x] A failed like shows a message and restores the previous count.
+- [x] Bookmarking from detail appears in Saved without a manual refresh.
+- [x] Unbookmarking removes the item from Saved immediately and flips the detail control.
+- [x] A Visitor tapping like or bookmark reaches the auth flow; returning completes the original action.
+- [x] The same item's like state agrees between feed, detail, and Saved at all times.
+- [x] A duplicate like or bookmark is rejected by the database, not merely hidden by the UI.
+- [x] `npm test` covers optimistic success, rollback, and the Visitor prompt.
 
 ## Hardstop / kill criteria
 
@@ -37,9 +37,12 @@ Close the loop between reading and keeping: a Member can like a Tip or Guide, bo
 
 ## Open questions
 
-- [OPEN: like counts visible to Visitors — proposal: yes, read-only.]
-- [OPEN: bookmark button in feed cards as well as detail — proposal: detail only in the MVP.]
-- [OPEN: haptic feedback on like — proposal: defer (package was pruned).]
+Resolved at build start, 2026-12-13:
+
+- [DECIDED: like counts visible to Visitors — yes, read-only. Already the state from Phase 03 via `tip_like_counts`.]
+- [DECIDED: bookmark button scope — detail **and** feed cards. Cards get a bookmark toggle next to the like control.]
+- [DECIDED: haptic feedback — defer. `expo-haptics` stays pruned.]
+- [DECIDED: Visitor → sign-in → the pending like/bookmark is applied automatically on the same item after auth completes. A tiny pending-action ref (no new state library) records the intent; sign-in returns to the item and the mutation fires once.]
 
 ## Out of scope
 
