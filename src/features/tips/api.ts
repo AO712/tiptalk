@@ -54,6 +54,7 @@ export async function fetchTipDetail(
     body: tip.body,
     categoryId: tip.category_id,
     categoryName: categoryResult.data?.name ?? tip.category_id,
+    authorId: tip.author_id,
     authorName: authorResult.data?.display_name ?? "Member",
     createdAt: tip.created_at,
     likeCount: countResult.data?.likes ?? 0,

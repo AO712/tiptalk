@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { Bookmark, House } from "lucide-react-native";
+import { Bookmark, House, Plus } from "lucide-react-native";
 
 import { useProfileRepair } from "@/features/auth/use-profile-repair";
 import { themeColors } from "@/lib/theme";
@@ -24,6 +24,13 @@ export default function TabsLayout() {
         options={{
           title: "Home",
           tabBarIcon: ({ color, size }) => <House color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="create/index"
+        options={{
+          title: "Create",
+          tabBarIcon: ({ color, size }) => <Plus color={color} size={size} />,
         }}
       />
       <Tabs.Screen

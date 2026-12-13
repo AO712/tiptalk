@@ -22,5 +22,16 @@ jest.mock("lucide-react-native", () => {
 
   const Icon = (props: Record<string, unknown>) => React.createElement(View, props);
 
-  return { Bookmark: Icon, Heart: Icon, House: Icon };
+  // Every icon is a plain View. A Proxy keeps the mock honest as new icons are
+  // added without maintaining an export list here.
+  return new Proxy(
+    { __esModule: true },
+    {
+      get: (_target, property) => {
+        if (property === "__esModule") return true;
+        if (typeof property === "symbol") return undefined;
+        return Icon;
+      },
+    },
+  );
 });

@@ -6,18 +6,20 @@ import { cn } from "@/lib/cn";
 
 type ButtonProps = Omit<PressableProps, "children"> & {
   label: string;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "danger";
   loading?: boolean;
 };
 
 const variants = {
   primary: "bg-accent",
   secondary: "border border-border bg-surface",
+  danger: "bg-red-600",
 } as const;
 
 const labelVariants = {
   primary: "text-white",
   secondary: "text-ink",
+  danger: "text-white",
 } as const;
 
 /** The one button primitive. Screens never hand-roll pressables. */

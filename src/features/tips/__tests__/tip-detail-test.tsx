@@ -1,13 +1,15 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 
 import { useAuth } from "@/features/auth/auth-provider";
+import { useDeleteTip } from "@/features/editor/queries";
 
 import { TipDetailScreen } from "../tip-detail-screen";
 import { useTip } from "../queries";
 
 jest.mock("../queries", () => ({ useTip: jest.fn() }));
 jest.mock("@/features/auth/auth-provider", () => ({ useAuth: jest.fn() }));
+jest.mock("@/features/editor/queries", () => ({ useDeleteTip: jest.fn() }));
 jest.mock("expo-router", () => ({
   router: { back: jest.fn(), canGoBack: jest.fn(() => true), push: jest.fn(), replace: jest.fn() },
   useLocalSearchParams: () => ({ id: "f-1" }),
@@ -15,6 +17,7 @@ jest.mock("expo-router", () => ({
 
 const mockUseTip = useTip as jest.Mock;
 const mockUseAuth = useAuth as jest.Mock;
+const mockUseDelete = useDeleteTip as jest.Mock;
 
 const base = {
   id: "f-1",
@@ -22,6 +25,7 @@ const base = {
   excerpt: "Frozen ginger grates into fine threads.",
   categoryId: "cooking",
   categoryName: "Cooking",
+  authorId: "u-1",
   authorName: "Maya Chen",
   createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
   likeCount: 4,
@@ -62,6 +66,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockUseAuth.mockReturnValue({ session: null, member: null, loading: false });
   mockUseTip.mockReturnValue(detail());
+  mockUseDelete.mockReturnValue({ mutateAsync: jest.fn(), isPending: false });
 });
 
 describe("TipDetailScreen", () => {
@@ -170,11 +175,96 @@ describe("TipDetailScreen", () => {
     expect(screen.queryByText("Couldn't load this tip.")).toBeNull();
   });
 
-  test("offers no publish, edit, or delete actions", async () => {
+  test("offers a Visitor no publish, edit, or delete actions", async () => {
     await render(<TipDetailScreen />);
 
-    for (const name of ["Publish", "Edit", "Delete"]) {
+    for (const name of ["Publish", "Edit this tip", "Delete this tip"]) {
       expect(screen.queryByRole("button", { name })).toBeNull();
     }
+  });
+
+  test("offers Edit and Delete to the author", async () => {
+    mockUseAuth.mockReturnValue({
+      session: { user: { id: "u-1" } },
+      member: { id: "u-1", displayName: "Maya Chen", avatarUrl: null },
+      loading: false,
+    });
+
+    await render(<TipDetailScreen />);
+
+    expect(screen.getByRole("button", { name: "Edit this tip" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Delete this tip" })).toBeTruthy();
+  });
+
+  test("offers no Edit or Delete to another Member", async () => {
+    mockUseAuth.mockReturnValue({
+      session: { user: { id: "u-2" } },
+      member: { id: "u-2", displayName: "Noah Idris", avatarUrl: null },
+      loading: false,
+    });
+
+    await render(<TipDetailScreen />);
+
+    expect(screen.queryByRole("button", { name: "Edit this tip" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Delete this tip" })).toBeNull();
+  });
+
+  test("opens the editor for the author", async () => {
+    mockUseAuth.mockReturnValue({
+      session: { user: { id: "u-1" } },
+      member: { id: "u-1", displayName: "Maya Chen", avatarUrl: null },
+      loading: false,
+    });
+
+    await render(<TipDetailScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Edit this tip" }));
+
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: "/tip/edit/[id]",
+      params: { id: "f-1" },
+    });
+  });
+
+  test("deletes only after confirmation and then goes back", async () => {
+    const remove = jest.fn().mockResolvedValue(undefined);
+    mockUseDelete.mockReturnValue({ mutateAsync: remove, isPending: false });
+    mockUseAuth.mockReturnValue({
+      session: { user: { id: "u-1" } },
+      member: { id: "u-1", displayName: "Maya Chen", avatarUrl: null },
+      loading: false,
+    });
+
+    await render(<TipDetailScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Delete this tip" }));
+
+    expect(screen.getByText("Delete this tip? This can't be undone.")).toBeTruthy();
+    expect(remove).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByText("Delete this tip? This can't be undone.")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Delete this tip" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Delete" }));
+
+    await waitFor(() => expect(remove).toHaveBeenCalledWith("f-1"));
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  test("keeps the tip and shows an error when deletion fails", async () => {
+    const remove = jest.fn().mockRejectedValue(new Error("offline"));
+    mockUseDelete.mockReturnValue({ mutateAsync: remove, isPending: false });
+    mockUseAuth.mockReturnValue({
+      session: { user: { id: "u-1" } },
+      member: { id: "u-1", displayName: "Maya Chen", avatarUrl: null },
+      loading: false,
+    });
+
+    await render(<TipDetailScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Delete this tip" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Delete" }));
+
+    expect(await screen.findByText("Couldn't delete this tip. Try again.")).toBeTruthy();
+    expect(screen.getByText("Freeze ginger before grating")).toBeTruthy();
+    expect(router.back).not.toHaveBeenCalled();
   });
 });

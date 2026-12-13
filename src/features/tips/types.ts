@@ -30,6 +30,7 @@ export type TipStep = {
 
 /** A full Tip or Guide, including the body and — for Guides — its Steps. */
 export type TipDetail = TipSummary & {
+  authorId: string;
   body: string;
   steps: TipStep[];
 };

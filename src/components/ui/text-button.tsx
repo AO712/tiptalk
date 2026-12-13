@@ -6,22 +6,32 @@ import { cn } from "@/lib/cn";
 
 type TextButtonProps = Omit<PressableProps, "children"> & {
   label: string;
-  tone?: "accent" | "muted";
+  tone?: "accent" | "muted" | "danger";
 };
 
 const tones = {
   accent: "text-accent",
   muted: "text-ink-muted",
+  danger: "text-red-600",
 } as const;
 
 /** A small inline action (headers, retry links) that is still a real button. */
-export function TextButton({ label, tone = "accent", className, ...props }: TextButtonProps) {
+export function TextButton({
+  label,
+  tone = "accent",
+  className,
+  disabled,
+  accessibilityLabel,
+  ...props
+}: TextButtonProps) {
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      className={cn("py-1", className)}
       {...props}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      disabled={disabled}
+      className={cn("py-1", disabled && "opacity-40", className)}
     >
       <AppText className={cn("text-base font-semibold", tones[tone])}>{label}</AppText>
     </Pressable>

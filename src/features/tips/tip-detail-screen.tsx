@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Bookmark, Heart } from "lucide-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Screen } from "@/components/ui/screen";
 import { TextButton } from "@/components/ui/text-button";
 import { useAuth } from "@/features/auth/auth-provider";
+import { useDeleteTip } from "@/features/editor/queries";
 import { likeLabel, relativeTime } from "@/features/tips/format";
 import { useTip } from "@/features/tips/queries";
 import { themeColors } from "@/lib/theme";
@@ -16,9 +18,36 @@ export function TipDetailScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { session } = useAuth();
   const tip = useTip(id);
+  const remove = useDeleteTip();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+
+  const isAuthor = Boolean(session && tip.data && session.user.id === tip.data.authorId);
 
   function promptSignIn() {
     router.push("/sign-in");
+  }
+
+  function openEdit() {
+    if (!tip.data) return;
+    router.push({ pathname: "/tip/edit/[id]", params: { id: tip.data.id } });
+  }
+
+  async function handleDelete() {
+    if (!tip.data) return;
+
+    setDeleteFailed(false);
+
+    try {
+      await remove.mutateAsync(tip.data.id);
+      if (router.canGoBack()) {
+        router.back();
+      } else {
+        router.replace("/");
+      }
+    } catch {
+      setDeleteFailed(true);
+    }
   }
 
   return (
@@ -71,9 +100,53 @@ export function TipDetailScreen() {
             {tip.data.title}
           </AppText>
 
-          <AppText variant="caption" className="mt-2">
-            By {tip.data.authorName}
-          </AppText>
+          <View className="mt-2 flex-row items-center justify-between">
+            <AppText variant="caption">By {tip.data.authorName}</AppText>
+
+            {isAuthor ? (
+              <View className="flex-row gap-4">
+                <TextButton label="Edit" accessibilityLabel="Edit this tip" onPress={openEdit} />
+                <TextButton
+                  label="Delete"
+                  accessibilityLabel="Delete this tip"
+                  tone="danger"
+                  onPress={() => {
+                    setConfirmingDelete(true);
+                    setDeleteFailed(false);
+                  }}
+                />
+              </View>
+            ) : null}
+          </View>
+
+          {confirmingDelete ? (
+            <View className="mt-4 gap-3 rounded-xl border border-border bg-surface p-4">
+              <AppText variant="caption">{"Delete this tip? This can't be undone."}</AppText>
+              {deleteFailed ? (
+                <AppText variant="caption" className="text-red-600">
+                  {"Couldn't delete this tip. Try again."}
+                </AppText>
+              ) : null}
+              <View className="flex-row gap-3">
+                <Button
+                  label="Cancel"
+                  variant="secondary"
+                  className="flex-1"
+                  onPress={() => {
+                    setConfirmingDelete(false);
+                    setDeleteFailed(false);
+                  }}
+                />
+                <Button
+                  label="Delete"
+                  variant="danger"
+                  className="flex-1"
+                  loading={remove.isPending}
+                  onPress={() => void handleDelete()}
+                />
+              </View>
+            </View>
+          ) : null}
 
           <AppText variant="body" className="mt-5">
             {tip.data.body}
