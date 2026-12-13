@@ -21,6 +21,8 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 
 **Phase 03 is complete** (2026-12-12) — public feed with cursor pagination, Category filter, Tip/Guide detail, read-only like counts, and offline/stale states; 95 app tests and 98 pgTAP assertions. Review findings were fixed in a second pass. See [docs/phase-3-summary.md](docs/phase-3-summary.md).
 
+**Phase 04 is complete** (2026-12-13) — Tip/Guide authoring with Zod validation, a Steps editor, immediate publish, My content, and author-only edit/delete; 175 app tests and 110 pgTAP assertions. See [ADR 0005](docs/adr/0005-authoring-steps-no-drafts-no-images.md) and [specs/04-authoring.md](specs/04-authoring.md).
+
 ## Phases
 
 | Phase | Name | Status | In MVP | Spec |
@@ -29,7 +31,7 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 | 01 | Data model & access rules | done | yes | [specs/01-data-model.md](specs/01-data-model.md) |
 | 02 | Authentication | done | yes | [specs/02-auth.md](specs/02-auth.md) |
 | 03 | Public browsing | done | yes | [specs/03-browsing.md](specs/03-browsing.md) |
-| 04 | Authoring tips & guides | planned | yes | [specs/04-authoring.md](specs/04-authoring.md) |
+| 04 | Authoring tips & guides | done | yes | [specs/04-authoring.md](specs/04-authoring.md) |
 | 05 | Likes & bookmarks | planned | yes | [specs/05-engagement.md](specs/05-engagement.md) |
 | 06 | Profile & my content | planned | yes | [specs/06-profile.md](specs/06-profile.md) |
 | 07 | Hardening & release | planned | no | [specs/07-hardening.md](specs/07-hardening.md) |
@@ -70,11 +72,11 @@ Removed as part of Phase 00 to honor "no anticipated dependencies"; reinstall pe
 Carried as `[OPEN: ...]` markers in the phase specs and raised when that phase starts:
 
 - ~~Public like counts.~~ **Resolved by Phase 03:** `tip_like_counts` security-definer view exposes counts only; `tip_likes` stays private.
-- Step reordering. `guide_steps` has an immediate `unique (tip_id, position)`, so Phase 04 must renumber in two statements or move to a deferred constraint. Decide when the editor lands.
+- ~~Step reordering.~~ **Resolved by Phase 04:** Guide Steps are replaced by delete-then-insert at positions `1..n` in editor order, so the immediate `unique (tip_id, position)` constraint holds at every statement.
 - Release hygiene. Remove or rotate the seeded demo accounts (`maya@tiptalk.test`, `noah@tiptalk.test`, password `tiptalk-demo`) before any production build — Phase 07 gate.
 - ~~Feed ordering.~~ **Decided:** newest first (`created_at desc, id desc`), no ranking.
-- Images on tips/guides in the MVP — Phase 04.
-- Drafts before publishing — Phase 04.
+- ~~Images on tips/guides~~ — **deferred by Phase 04:** no `image_url`, bucket, or picker in the MVP; a later phase with a secured bucket.
+- ~~Drafts before publishing~~ — **decided in Phase 04:** none; publishing is immediate and row existence means published.
 - Public profiles (viewing other Members) — Phase 06.
 
 ## Unplanned ideas

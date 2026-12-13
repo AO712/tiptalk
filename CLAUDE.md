@@ -78,8 +78,8 @@ Git is installed at `C:\Program Files\Git\cmd` on this machine; add it to PATH i
 
 Two executable layers:
 
-- **Database:** **7 files, 98 assertions** — schema, visitor access, member ownership, constraints/cascades, the profile trigger, profile self-repair, and the counts view + feed indexes (`npm run test:db`).
-- **App:** **15 suites, 95 tests** — auth errors, validation, redirects, provider session restore/sign-out, screens, the guard, feed/card/detail rendering, filters, empty/error/offline states, pagination mapping, and feed caching (`npm test`, Jest + RNTL 14).
+- **Database:** **8 files, 110 assertions** — schema, visitor access, member ownership, constraints/cascades, the profile trigger, profile self-repair, the counts view + feed indexes, and authoring under RLS (publish, edit, replace Steps, cross-member rejection, cascade) (`npm run test:db`).
+- **App:** **21 suites, 175 tests** — auth errors, validation, redirects, provider session restore/sign-out, screens, the guard, feed/card/detail rendering, filters, empty/error/offline states, pagination mapping, feed caching, the authoring schema/form/screens, and author-only detail actions (`npm test`, Jest + RNTL 14).
 
 "Done" means `format:check`, `lint`, `typecheck`, `npm test`, `test:db` where the database changed, and the bundle checks actually ran and passed — never claimed. RNTL 14's `render`, `renderHook`, `fireEvent`, and `act` are async; await them.
 
