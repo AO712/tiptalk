@@ -10,6 +10,10 @@ import { useTip } from "../queries";
 jest.mock("../queries", () => ({ useTip: jest.fn() }));
 jest.mock("@/features/auth/auth-provider", () => ({ useAuth: jest.fn() }));
 jest.mock("@/features/editor/queries", () => ({ useDeleteTip: jest.fn() }));
+jest.mock("@/features/engagement/use-engagement", () => ({
+  useEngagement: jest.fn(),
+  useCompletePendingEngagement: jest.fn(),
+}));
 jest.mock("expo-router", () => ({
   router: { back: jest.fn(), canGoBack: jest.fn(() => true), push: jest.fn(), replace: jest.fn() },
   useLocalSearchParams: () => ({ id: "f-1" }),
@@ -18,6 +22,10 @@ jest.mock("expo-router", () => ({
 const mockUseTip = useTip as jest.Mock;
 const mockUseAuth = useAuth as jest.Mock;
 const mockUseDelete = useDeleteTip as jest.Mock;
+const engagementModule = jest.requireMock("@/features/engagement/use-engagement") as {
+  useEngagement: jest.Mock;
+  useCompletePendingEngagement: jest.Mock;
+};
 
 const base = {
   id: "f-1",
@@ -67,6 +75,13 @@ beforeEach(() => {
   mockUseAuth.mockReturnValue({ session: null, member: null, loading: false });
   mockUseTip.mockReturnValue(detail());
   mockUseDelete.mockReturnValue({ mutateAsync: jest.fn(), isPending: false });
+  engagementModule.useEngagement.mockReturnValue({
+    liked: false,
+    bookmarked: false,
+    toggleLike: jest.fn().mockResolvedValue(undefined),
+    toggleBookmark: jest.fn().mockResolvedValue(undefined),
+  });
+  engagementModule.useCompletePendingEngagement.mockReturnValue(undefined);
 });
 
 describe("TipDetailScreen", () => {
@@ -124,28 +139,64 @@ describe("TipDetailScreen", () => {
     expect(refetch).toHaveBeenCalled();
   });
 
-  test("a Visitor reading is never gated, but liking prompts sign-in", async () => {
-    await render(<TipDetailScreen />);
+  test("a Visitor's like and save invoke the engagement toggles", async () => {
+    const toggleLike = jest.fn().mockResolvedValue(undefined);
+    const toggleBookmark = jest.fn().mockResolvedValue(undefined);
+    engagementModule.useEngagement.mockReturnValue({
+      liked: false,
+      bookmarked: false,
+      toggleLike,
+      toggleBookmark,
+    });
 
-    expect(router.push).not.toHaveBeenCalled();
+    await render(<TipDetailScreen />);
     await fireEvent.press(screen.getByRole("button", { name: "Like" }));
-    expect(router.push).toHaveBeenCalledWith("/sign-in");
+    expect(toggleLike).toHaveBeenCalled();
 
     await fireEvent.press(screen.getByRole("button", { name: "Save" }));
-    expect(router.push).toHaveBeenLastCalledWith("/sign-in");
+    expect(toggleBookmark).toHaveBeenCalled();
   });
 
-  test("a Member's like and save do not prompt sign-in before Phase 05", async () => {
-    mockUseAuth.mockReturnValue({
-      session: { user: { id: "u-1" } },
-      member: { id: "u-1", displayName: "Maya Chen", avatarUrl: null },
-      loading: false,
+  test("shows the liked and saved on-state on the controls", async () => {
+    engagementModule.useEngagement.mockReturnValue({
+      liked: true,
+      bookmarked: true,
+      toggleLike: jest.fn().mockResolvedValue(undefined),
+      toggleBookmark: jest.fn().mockResolvedValue(undefined),
+    });
+
+    await render(<TipDetailScreen />);
+
+    expect(screen.getByRole("button", { name: "Like" })).toBeSelected();
+    expect(screen.getByRole("button", { name: "Save" })).toBeSelected();
+  });
+
+  test("a failed like shows a message", async () => {
+    engagementModule.useEngagement.mockReturnValue({
+      liked: false,
+      bookmarked: false,
+      toggleLike: jest.fn().mockRejectedValue(new Error("offline")),
+      toggleBookmark: jest.fn().mockResolvedValue(undefined),
     });
 
     await render(<TipDetailScreen />);
     await fireEvent.press(screen.getByRole("button", { name: "Like" }));
 
-    expect(router.push).not.toHaveBeenCalled();
+    expect(await screen.findByText("Couldn't update your like. Try again.")).toBeTruthy();
+  });
+
+  test("a failed bookmark shows a message", async () => {
+    engagementModule.useEngagement.mockReturnValue({
+      liked: false,
+      bookmarked: false,
+      toggleLike: jest.fn().mockResolvedValue(undefined),
+      toggleBookmark: jest.fn().mockRejectedValue(new Error("offline")),
+    });
+
+    await render(<TipDetailScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Couldn't save this tip. Try again.")).toBeTruthy();
   });
 
   test("navigates back from the detail", async () => {

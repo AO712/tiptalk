@@ -13,7 +13,7 @@ import {
   FeedSkeleton,
   FeedStaleBanner,
 } from "@/features/feed/components/feed-states";
-import { TipCard } from "@/features/feed/components/tip-card";
+import { EngagementCard } from "@/features/feed/components/engagement-card";
 import { useFeed } from "@/features/feed/queries";
 import { useCategories } from "@/features/categories/queries";
 
@@ -82,7 +82,7 @@ export function FeedScreen() {
           keyExtractor={(item) => item.id}
           contentContainerClassName="gap-3 pb-8"
           renderItem={({ item }) => (
-            <TipCard
+            <EngagementCard
               item={item}
               onPress={() => router.push({ pathname: "/tip/[id]", params: { id: item.id } })}
             />

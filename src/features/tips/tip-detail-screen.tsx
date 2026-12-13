@@ -9,6 +9,7 @@ import { Screen } from "@/components/ui/screen";
 import { TextButton } from "@/components/ui/text-button";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useDeleteTip } from "@/features/editor/queries";
+import { useCompletePendingEngagement, useEngagement } from "@/features/engagement/use-engagement";
 import { likeLabel, relativeTime } from "@/features/tips/format";
 import { useTip } from "@/features/tips/queries";
 import { themeColors } from "@/lib/theme";
@@ -19,13 +20,31 @@ export function TipDetailScreen() {
   const { session } = useAuth();
   const tip = useTip(id);
   const remove = useDeleteTip();
+  const engagement = useEngagement(tip.data?.id ?? "");
+  useCompletePendingEngagement(tip.data?.id ?? "");
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  const [likeError, setLikeError] = useState<string>();
+  const [bookmarkError, setBookmarkError] = useState<string>();
 
   const isAuthor = Boolean(session && tip.data && session.user.id === tip.data.authorId);
 
-  function promptSignIn() {
-    router.push("/sign-in");
+  async function toggleLike() {
+    setLikeError(undefined);
+    try {
+      await engagement.toggleLike();
+    } catch {
+      setLikeError("Couldn't update your like. Try again.");
+    }
+  }
+
+  async function toggleBookmark() {
+    setBookmarkError(undefined);
+    try {
+      await engagement.toggleBookmark();
+    } catch {
+      setBookmarkError("Couldn't save this tip. Try again.");
+    }
   }
 
   function openEdit() {
@@ -170,23 +189,44 @@ export function TipDetailScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Like"
-              onPress={session ? undefined : promptSignIn}
+              accessibilityState={{ selected: engagement.liked }}
+              onPress={() => void toggleLike()}
               className="flex-row items-center gap-2 py-2"
             >
-              <Heart size={20} color={themeColors.accent} />
+              <Heart
+                size={20}
+                color={engagement.liked ? themeColors.accent : themeColors.inkMuted}
+                fill={engagement.liked ? themeColors.accent : "none"}
+              />
               <AppText variant="caption">{likeLabel(tip.data.likeCount)}</AppText>
             </Pressable>
 
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Save"
-              onPress={session ? undefined : promptSignIn}
+              accessibilityState={{ selected: engagement.bookmarked }}
+              onPress={() => void toggleBookmark()}
               className="flex-row items-center gap-2 py-2"
             >
-              <Bookmark size={20} color={themeColors.inkMuted} />
+              <Bookmark
+                size={20}
+                color={engagement.bookmarked ? themeColors.accent : themeColors.inkMuted}
+                fill={engagement.bookmarked ? themeColors.accent : "none"}
+              />
               <AppText variant="caption">Save</AppText>
             </Pressable>
           </View>
+
+          {likeError ? (
+            <AppText variant="caption" className="mt-3 text-red-600">
+              {likeError}
+            </AppText>
+          ) : null}
+          {bookmarkError ? (
+            <AppText variant="caption" className="mt-3 text-red-600">
+              {bookmarkError}
+            </AppText>
+          ) : null}
         </ScrollView>
       ) : null}
     </Screen>

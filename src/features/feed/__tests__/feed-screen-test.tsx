@@ -10,11 +10,14 @@ import { useFeed } from "../queries";
 jest.mock("../queries", () => ({ useFeed: jest.fn() }));
 jest.mock("@/features/categories/queries", () => ({ useCategories: jest.fn() }));
 jest.mock("@/features/auth/auth-provider", () => ({ useAuth: jest.fn() }));
+jest.mock("@/features/engagement/use-engagement", () => ({ useEngagement: jest.fn() }));
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 
 const mockUseFeed = useFeed as jest.Mock;
 const mockUseCategories = useCategories as jest.Mock;
 const mockUseAuth = useAuth as jest.Mock;
+const mockUseEngagement = jest.requireMock("@/features/engagement/use-engagement")
+  .useEngagement as jest.Mock;
 
 const categories = [
   { id: "technology", name: "Technology", position: 1 },
@@ -73,6 +76,12 @@ beforeEach(() => {
   mockUseAuth.mockReturnValue({ session: null, member: null, loading: false, signOut: jest.fn() });
   mockUseCategories.mockReturnValue({ data: categories, isPending: false });
   mockUseFeed.mockReturnValue(feed());
+  mockUseEngagement.mockReturnValue({
+    liked: false,
+    bookmarked: false,
+    toggleLike: jest.fn(),
+    toggleBookmark: jest.fn(),
+  });
 });
 
 describe("FeedScreen", () => {
@@ -253,5 +262,28 @@ describe("FeedScreen", () => {
     for (const name of ["Publish", "Edit", "Delete"]) {
       expect(screen.queryByRole("button", { name })).toBeNull();
     }
+  });
+
+  test("a card's like and save call the shared engagement toggles", async () => {
+    const toggleLike = jest.fn();
+    const toggleBookmark = jest.fn();
+    mockUseEngagement.mockReturnValue({
+      liked: false,
+      bookmarked: false,
+      toggleLike,
+      toggleBookmark,
+    });
+
+    await render(<FeedScreen />);
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Like Freeze ginger before grating" }),
+    );
+    expect(toggleLike).toHaveBeenCalled();
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Save Freeze ginger before grating" }),
+    );
+    expect(toggleBookmark).toHaveBeenCalled();
   });
 });

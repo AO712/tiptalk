@@ -12,6 +12,14 @@ jest.mock("@/features/categories/api", () => ({ fetchCategories: jest.fn() }));
 jest.mock("@/features/auth/auth-provider", () => ({
   useAuth: () => ({ session: null, member: null, loading: false, signOut: jest.fn() }),
 }));
+jest.mock("@/features/engagement/use-engagement", () => ({
+  useEngagement: () => ({
+    liked: false,
+    bookmarked: false,
+    toggleLike: jest.fn(),
+    toggleBookmark: jest.fn(),
+  }),
+}));
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 
 const mockFetchFeedPage = fetchFeedPage as jest.Mock;
