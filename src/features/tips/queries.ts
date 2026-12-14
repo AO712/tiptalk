@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchTipDetail } from "./api";
 
 export const tipKeys = {
-  detail: (id: string) => ["tips", "detail", id] as const,
+  all: ["tips"] as const,
+  detail: (id: string) => [...tipKeys.all, "detail", id] as const,
 };
 
 export function useTip(id: string | undefined) {

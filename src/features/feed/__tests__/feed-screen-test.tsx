@@ -228,21 +228,6 @@ describe("FeedScreen", () => {
     expect(router.push).toHaveBeenCalledWith("/sign-in");
   });
 
-  test("lets a signed-in Member sign out from the header", async () => {
-    const signOut = jest.fn();
-    mockUseAuth.mockReturnValue({
-      session: { user: { id: "u-1" } },
-      member: { id: "u-1", displayName: "Maya Chen", avatarUrl: null },
-      loading: false,
-      signOut,
-    });
-
-    await render(<FeedScreen />);
-    await fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
-
-    expect(signOut).toHaveBeenCalled();
-  });
-
   test("opens a tip detail from a card", async () => {
     await render(<FeedScreen />);
 

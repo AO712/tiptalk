@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { Session } from "@supabase/supabase-js";
 
+import { queryClient } from "@/lib/query-client";
 import { getSupabase } from "@/lib/supabase/client";
 import { fetchMember } from "./api";
 import type { Member, SignUpInput, SignUpResult } from "./types";
@@ -145,6 +146,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
     } finally {
       setSession(null);
       setProfile(null);
+      // A signed-out device keeps no Member-scoped reads: feed pages, saved
+      // items, likes, and the profile itself are all dropped here.
+      queryClient.clear();
     }
   }, []);
 

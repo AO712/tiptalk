@@ -10,7 +10,6 @@ import { useAuth } from "@/features/auth/auth-provider";
 import { useCategories } from "@/features/categories/queries";
 
 import { EditorForm } from "./editor-form";
-import { MyContentList } from "./my-content-list";
 import { usePublishTip } from "./queries";
 import type { EditorPayload } from "./schema";
 
@@ -100,8 +99,6 @@ function MemberCreate({ userId }: { userId: string }) {
             submitError={submitError}
             onSubmit={submit}
           />
-
-          <MyContentList authorId={userId} />
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>

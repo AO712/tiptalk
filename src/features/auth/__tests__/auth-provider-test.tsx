@@ -2,11 +2,13 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
 import { Pressable, Text } from "react-native";
 import type { Session } from "@supabase/supabase-js";
 
+import { queryClient } from "@/lib/query-client";
 import { getSupabase } from "@/lib/supabase/client";
 import { fetchMember } from "../api";
 import { AuthProvider, useAuth } from "../auth-provider";
 
 jest.mock("@/lib/supabase/client", () => ({ getSupabase: jest.fn() }));
+jest.mock("@/lib/query-client", () => ({ queryClient: { clear: jest.fn() } }));
 jest.mock("../api", () => ({ fetchMember: jest.fn() }));
 
 const session = { user: { id: "user-1" } } as unknown as Session;
@@ -139,6 +141,7 @@ test("clears the local session when revocation fails", async () => {
 
   await waitFor(() => expect(screen.getByText("out")).toBeTruthy());
   expect(supabase.auth.signOut).toHaveBeenLastCalledWith({ scope: "local" });
+  expect(queryClient.clear).toHaveBeenCalled();
 });
 
 test("reacts to auth state changes", async () => {
@@ -183,6 +186,7 @@ test("signing out clears the session and member", async () => {
 
   await waitFor(() => expect(screen.getByText("out")).toBeTruthy());
   expect(supabase.auth.signOut).toHaveBeenCalled();
+  expect(queryClient.clear).toHaveBeenCalled();
 });
 
 test("clears state even when signOut throws", async () => {
@@ -208,4 +212,5 @@ test("clears state even when signOut throws", async () => {
 
   await waitFor(() => expect(screen.getByText("out")).toBeTruthy());
   expect(supabase.auth.signOut).toHaveBeenLastCalledWith({ scope: "local" });
+  expect(queryClient.clear).toHaveBeenCalled();
 });

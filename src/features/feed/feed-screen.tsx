@@ -20,21 +20,12 @@ import { useCategories } from "@/features/categories/queries";
 /** The public feed: readable by Visitors, newest first, filterable. */
 export function FeedScreen() {
   const [categoryId, setCategoryId] = useState<string | null>(null);
-  const { session, signOut } = useAuth();
+  const { session } = useAuth();
   const categories = useCategories();
   const feed = useFeed(categoryId);
 
   const items = feed.data?.pages.flatMap((page) => page.items) ?? [];
   const initialError = feed.isError && items.length === 0;
-
-  function handleHeaderAction() {
-    if (session) {
-      void signOut();
-      return;
-    }
-
-    router.push("/sign-in");
-  }
 
   return (
     <Screen>
@@ -45,11 +36,9 @@ export function FeedScreen() {
             Small tips. Big difference.
           </AppText>
         </View>
-        <TextButton
-          label={session ? "Sign out" : "Sign in"}
-          onPress={handleHeaderAction}
-          className="mt-1"
-        />
+        {!session ? (
+          <TextButton label="Sign in" onPress={() => router.push("/sign-in")} className="mt-1" />
+        ) : null}
       </View>
 
       <CategoryFilter
