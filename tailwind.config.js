@@ -17,7 +17,7 @@ module.exports = {
           muted: "#5C5752",
         },
         accent: {
-          DEFAULT: "#E8590C",
+          DEFAULT: "#C2410C",
           soft: "#FFE9DC",
         },
         border: "#E7DFD6",

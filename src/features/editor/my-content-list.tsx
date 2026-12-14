@@ -58,6 +58,8 @@ export function MyContentList({ authorId }: { authorId: string }) {
             accessibilityRole="button"
             accessibilityLabel={`Open ${item.title}`}
             onPress={() => router.push({ pathname: "/tip/[id]", params: { id: item.id } })}
+            hitSlop={12}
+            className="min-h-11 justify-center"
           >
             <AppText className="font-semibold text-ink">{item.title}</AppText>
             <AppText variant="caption" className="mt-1">

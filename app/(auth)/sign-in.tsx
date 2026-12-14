@@ -76,10 +76,20 @@ export default function SignInScreen() {
       <Button label="Sign in" loading={submitting} onPress={() => void submit()} />
 
       <View className="items-center gap-3">
-        <Pressable accessibilityRole="link" onPress={() => router.push("/forgot-password")}>
+        <Pressable
+          accessibilityRole="link"
+          hitSlop={12}
+          className="min-h-11 justify-center"
+          onPress={() => router.push("/forgot-password")}
+        >
           <AppText variant="caption">Forgot your password?</AppText>
         </Pressable>
-        <Pressable accessibilityRole="link" onPress={() => router.push("/sign-up")}>
+        <Pressable
+          accessibilityRole="link"
+          hitSlop={12}
+          className="min-h-11 justify-center"
+          onPress={() => router.push("/sign-up")}
+        >
           <AppText variant="caption">
             New here?{" "}
             <AppText variant="caption" className="font-semibold text-accent">

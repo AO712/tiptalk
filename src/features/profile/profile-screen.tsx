@@ -9,6 +9,7 @@ import { TextButton } from "@/components/ui/text-button";
 import { TextField } from "@/components/ui/text-field";
 import { useAuth } from "@/features/auth/auth-provider";
 import { MyContentList } from "@/features/editor/my-content-list";
+import { captureTestError, monitoringEnabled } from "@/lib/monitoring";
 
 import { initials, joinLabel } from "./format";
 import { useProfile, useProfileStats, useUpdateDisplayName } from "./queries";
@@ -177,6 +178,17 @@ function MemberProfile({ userId }: { userId: string }) {
       {/* The content list and sign-out own their own state. A failed profile
           read must not trap the Member: they can still manage content or leave. */}
       <MyContentList authorId={userId} />
+
+      {/* Release checklist only: proves a deliberate error reaches Sentry with
+          a readable stack trace. Hidden unless a DSN is configured. */}
+      {__DEV__ && monitoringEnabled() ? (
+        <TextButton
+          label="Send test error"
+          tone="muted"
+          className="mt-6 self-start"
+          onPress={() => captureTestError()}
+        />
+      ) : null}
 
       <View className="mt-8 border-t border-border pt-5">
         {confirmingSignOut ? (

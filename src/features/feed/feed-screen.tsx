@@ -16,6 +16,7 @@ import {
 import { EngagementCard } from "@/features/feed/components/engagement-card";
 import { useFeed } from "@/features/feed/queries";
 import { useCategories } from "@/features/categories/queries";
+import { appStartedAt, useReadinessMeasure } from "@/lib/monitoring/performance";
 
 /** The public feed: readable by Visitors, newest first, filterable. */
 export function FeedScreen() {
@@ -26,6 +27,8 @@ export function FeedScreen() {
 
   const items = feed.data?.pages.flatMap((page) => page.items) ?? [];
   const initialError = feed.isError && items.length === 0;
+
+  useReadinessMeasure("cold-start-to-feed", items.length > 0, appStartedAt);
 
   return (
     <Screen>

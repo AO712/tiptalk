@@ -10,6 +10,7 @@ import { TextField } from "@/components/ui/text-field";
 import type { Category } from "@/features/categories/types";
 import type { TipKind } from "@/features/tips/types";
 import { cn } from "@/lib/cn";
+import { measureAsync } from "@/lib/monitoring/performance";
 
 import {
   editorSchema,
@@ -95,6 +96,12 @@ export function EditorForm({
     if (next === "guide" && fields.length === 0) append({ body: "" });
   }
 
+  async function submit(values: EditorValues) {
+    await measureAsync(mode === "create" ? "publish" : "save-changes", async () => {
+      await onSubmit(toPayload(values));
+    });
+  }
+
   return (
     <View className="gap-5">
       <View className="flex-row items-center justify-between">
@@ -120,8 +127,9 @@ export function EditorForm({
                   accessibilityLabel={value === "tip" ? "Tip" : "Guide"}
                   accessibilityState={{ selected }}
                   onPress={() => chooseKind(value)}
+                  hitSlop={12}
                   className={cn(
-                    "rounded-full px-4 py-1.5",
+                    "min-h-11 justify-center rounded-full px-4 py-1.5",
                     selected ? "bg-accent" : "border border-border bg-surface",
                   )}
                 >
@@ -171,8 +179,9 @@ export function EditorForm({
                     accessibilityLabel={category.name}
                     accessibilityState={{ selected }}
                     onPress={() => field.onChange(category.id)}
+                    hitSlop={12}
                     className={cn(
-                      "rounded-full px-4 py-2",
+                      "min-h-11 justify-center rounded-full px-4 py-2",
                       selected ? "bg-accent" : "border border-border bg-surface",
                     )}
                   >
@@ -286,7 +295,7 @@ export function EditorForm({
       <Button
         label={mode === "create" ? `Publish ${kind}` : "Save changes"}
         loading={submitting}
-        onPress={() => void handleSubmit((values) => onSubmit(toPayload(values)))()}
+        onPress={() => void handleSubmit(submit)()}
       />
     </View>
   );

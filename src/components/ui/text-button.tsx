@@ -31,7 +31,8 @@ export function TextButton({
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: Boolean(disabled) }}
       disabled={disabled}
-      className={cn("py-1", disabled && "opacity-40", className)}
+      hitSlop={12}
+      className={cn("min-h-11 justify-center py-1", disabled && "opacity-40", className)}
     >
       <AppText className={cn("text-base font-semibold", tones[tone])}>{label}</AppText>
     </Pressable>

@@ -73,7 +73,12 @@ export default function ForgotPasswordScreen() {
       <Button label="Send reset link" loading={submitting} onPress={() => void submit()} />
 
       <View className="items-center">
-        <Pressable accessibilityRole="link" onPress={() => router.push("/sign-in")}>
+        <Pressable
+          accessibilityRole="link"
+          hitSlop={12}
+          className="min-h-11 justify-center"
+          onPress={() => router.push("/sign-in")}
+        >
           <AppText variant="caption">Back to sign in</AppText>
         </Pressable>
       </View>

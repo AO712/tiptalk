@@ -24,8 +24,9 @@ function Chip({ label, selected, onPress }: ChipProps) {
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
+      hitSlop={12}
       className={cn(
-        "rounded-full px-4 py-2",
+        "min-h-11 justify-center rounded-full px-4 py-2",
         selected ? "bg-accent" : "border border-border bg-surface",
       )}
     >

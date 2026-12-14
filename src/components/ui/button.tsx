@@ -39,8 +39,9 @@ export function Button({
       accessibilityLabel={label}
       accessibilityState={{ disabled: Boolean(inactive), busy: loading }}
       disabled={inactive}
+      hitSlop={12}
       className={cn(
-        "items-center justify-center rounded-xl px-5 py-3.5",
+        "min-h-11 items-center justify-center rounded-xl px-5 py-3.5",
         variants[variant],
         inactive && "opacity-50",
         className,

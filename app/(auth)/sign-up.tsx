@@ -101,7 +101,12 @@ export default function SignUpScreen() {
       <Button label="Create account" loading={submitting} onPress={() => void submit()} />
 
       <View className="items-center">
-        <Pressable accessibilityRole="link" onPress={() => router.push("/sign-in")}>
+        <Pressable
+          accessibilityRole="link"
+          hitSlop={12}
+          className="min-h-11 justify-center"
+          onPress={() => router.push("/sign-in")}
+        >
           <AppText variant="caption">
             Already a Member?{" "}
             <AppText variant="caption" className="font-semibold text-accent">

@@ -29,38 +29,54 @@ export function TipCard({
   onToggleBookmark,
 }: TipCardProps) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Open ${item.title}`}
-      onPress={onPress}
-      className="rounded-2xl border border-border bg-surface p-5"
-    >
-      <View className="flex-row items-center justify-between">
+    <View className="relative rounded-2xl border border-border bg-surface p-5">
+      {/* The whole card opens the detail. An overlay keeps the card a single
+          accessible "Open <title>" target while the like/save controls stay
+          separate, individually focusable buttons on top. Nested pressables
+          collapse the subtree into one node on iOS/Android and emit a
+          nested-<button> warning on web. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Open ${item.title}`}
+        onPress={onPress}
+        hitSlop={12}
+        className="absolute inset-0"
+      />
+
+      <View pointerEvents="none" className="flex-row items-center justify-between">
         <AppText variant="caption" className="font-semibold uppercase tracking-wide text-accent">
           {item.categoryName}
         </AppText>
         <AppText variant="caption">{relativeTime(item.createdAt)}</AppText>
       </View>
 
-      <AppText variant="subtitle" className="mt-2 text-ink">
+      <AppText pointerEvents="none" variant="subtitle" className="mt-2 text-ink">
         {item.title}
       </AppText>
 
-      <AppText variant="body" className="mt-2 text-ink-muted" numberOfLines={2}>
+      <AppText
+        pointerEvents="none"
+        variant="body"
+        className="mt-2 text-ink-muted"
+        numberOfLines={2}
+      >
         {item.excerpt}
       </AppText>
 
       <View className="mt-4 flex-row items-center justify-between">
-        <AppText variant="caption">{item.authorName}</AppText>
+        <AppText pointerEvents="none" variant="caption">
+          {item.authorName}
+        </AppText>
 
-        <View className="flex-row items-center gap-4">
+        <View className="z-10 flex-row items-center gap-4">
           {onToggleLike ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Like ${item.title}`}
               accessibilityState={{ selected: liked }}
               onPress={onToggleLike}
-              className="flex-row items-center gap-1.5 py-1"
+              hitSlop={12}
+              className="min-h-11 flex-row items-center gap-1.5 py-1"
             >
               <Heart
                 size={14}
@@ -85,7 +101,8 @@ export function TipCard({
               accessibilityLabel={`Save ${item.title}`}
               accessibilityState={{ selected: bookmarked }}
               onPress={onToggleBookmark}
-              className="py-1"
+              hitSlop={12}
+              className="min-h-11 min-w-11 items-center justify-center py-1"
             >
               <Bookmark
                 size={14}
@@ -96,6 +113,6 @@ export function TipCard({
           ) : null}
         </View>
       </View>
-    </Pressable>
+    </View>
   );
 }

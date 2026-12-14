@@ -12,6 +12,7 @@ import { useDeleteTip } from "@/features/editor/queries";
 import { useCompletePendingEngagement, useEngagement } from "@/features/engagement/use-engagement";
 import { likeLabel, relativeTime } from "@/features/tips/format";
 import { useTip } from "@/features/tips/queries";
+import { useReadinessMeasure } from "@/lib/monitoring/performance";
 import { themeColors } from "@/lib/theme";
 
 /** One screen for both kinds: a Tip's body, or a Guide's intro + Steps. */
@@ -28,6 +29,8 @@ export function TipDetailScreen() {
   const [bookmarkError, setBookmarkError] = useState<string>();
 
   const isAuthor = Boolean(session && tip.data && session.user.id === tip.data.authorId);
+
+  useReadinessMeasure(`detail-open-${tip.data?.kind ?? "unknown"}`, Boolean(tip.data));
 
   async function toggleLike() {
     setLikeError(undefined);
@@ -191,7 +194,8 @@ export function TipDetailScreen() {
               accessibilityLabel="Like"
               accessibilityState={{ selected: engagement.liked }}
               onPress={() => void toggleLike()}
-              className="flex-row items-center gap-2 py-2"
+              hitSlop={12}
+              className="min-h-11 flex-row items-center gap-2 py-2"
             >
               <Heart
                 size={20}
@@ -206,7 +210,8 @@ export function TipDetailScreen() {
               accessibilityLabel="Save"
               accessibilityState={{ selected: engagement.bookmarked }}
               onPress={() => void toggleBookmark()}
-              className="flex-row items-center gap-2 py-2"
+              hitSlop={12}
+              className="min-h-11 flex-row items-center gap-2 py-2"
             >
               <Bookmark
                 size={20}

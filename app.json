@@ -9,9 +9,11 @@
     "userInterfaceStyle": "light",
     "backgroundColor": "#FAF7F2",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.tiptalk.app"
     },
     "android": {
+      "package": "com.tiptalk.app",
       "adaptiveIcon": {
         "backgroundColor": "#FAF7F2",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -36,7 +38,14 @@
         }
       ],
       "expo-image",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "@sentry/react-native",
+        {
+          "organization": "tiptalk",
+          "project": "tiptalk"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
