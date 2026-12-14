@@ -19,7 +19,8 @@ A community mobile app for sharing practical Tips and Guides. Public browsing; M
 | Forms / validation | React Hook Form + Zod — installed in Phase 04 |
 | Icons | lucide-react-native (+ react-native-svg) — installed in Phase 03 |
 | Tests | pgTAP policy tests for the database (`npm run test:db`, Dockerless); Jest + React Native Testing Library from **Phase 02** |
-| E2E | Maestro — **Phase 07**, none yet |
+| E2E | Maestro — **Phase 07** (`e2e/`): seven flows + shared sign-in, run on demand / weekly in `.github/workflows/e2e.yml`; off by default until staging secrets exist |
+| Monitoring | Sentry — **Phase 07**: `@sentry/react-native`, DSN-guarded (`EXPO_PUBLIC_SENTRY_DSN`), PII scrubbed in `src/lib/monitoring/scrub.ts` |
 | CI | GitHub Actions (lint, typecheck, expo-doctor, web export) |
 
 ## Layout
@@ -66,7 +67,7 @@ Git is installed at `C:\Program Files\Git\cmd` on this machine; add it to PATH i
 
 - **TypeScript strict.** No `any`; prefer `unknown` + narrowing. Types live next to the code that owns them.
 - **Styling is NativeWind only.** No `StyleSheet` for new UI. Use semantic tokens: `bg-canvas`, `bg-surface`, `text-ink`, `text-ink-muted`, `bg-accent`, `text-accent`, `border-border`. Define variants on primitives in `src/components/ui`; screens never hand-roll buttons.
-- **Palette:** warm off-white canvas, near-black ink, selective orange accent. Tokens live in `tailwind.config.js`, not inline hexes. Splash and adaptive-icon backgrounds match the canvas.
+- **Palette:** warm off-white canvas, near-black ink, selective orange accent. Tokens live in `tailwind.config.js`, not inline hexes. Splash and adaptive-icon backgrounds match the canvas. Accent is **`#C2410C`** — the darker orange that clears WCAG AA for white-on-accent and accent-on-canvas; keep `src/lib/theme.ts` and `src/lib/a11y/__tests__/contrast-test.ts` in step with any change.
 - **Feature-oriented.** UI in `components`, logic in `hooks`, data access in the feature's `api`/`queries`, shared infra in `src/lib`. Do not put business logic in route files.
 - **Env:** only `EXPO_PUBLIC_*` values reach the client. Never commit a real `.env`; `.env.example` documents keys. No service-role key, ever, in app code.
 - **Supabase:** Row Level Security is mandatory on every table; a migration without policies is incomplete. Grants are explicit — do not assume default privileges. Types come from `src/types/database.ts` (`npm run db:types`); never hand-write table types. Profile writes send only `display_name`/`avatar_url` — the column grant rejects timestamps. Never weaken RLS to unblock a feature. See [docs/supabase.md](./docs/supabase.md).
@@ -78,8 +79,8 @@ Git is installed at `C:\Program Files\Git\cmd` on this machine; add it to PATH i
 
 Two executable layers:
 
-- **Database:** **8 files, 110 assertions** — schema, visitor access, member ownership, constraints/cascades, the profile trigger, profile self-repair, the counts view + feed indexes, and authoring under RLS (publish, edit, replace Steps, cross-member rejection, cascade) (`npm run test:db`).
-- **App:** **33 suites, 239 tests** — auth errors, validation, redirects, provider session restore/sign-out (including cache clearing), screens, the guard, feed/card/detail rendering, filters, empty/error/offline states, pagination mapping, feed caching, the authoring schema/form/screens, author-only detail actions, likes/bookmarks (optimistic success + rollback, Saved list, the Visitor → sign-in pending flow), the Profile tab (summary, initials, stats, name save/rollback, My content, sign-out), and the guest escape from sign-in (`npm test`, Jest + RNTL 14).
+- **Database:** **9 files, 125 assertions** — schema, visitor access, member ownership, constraints/cascades, the profile trigger, profile self-repair, the counts view + feed indexes, authoring under RLS (publish, edit, replace Steps, cross-member rejection, cascade), and the Phase 07 RLS audit (RLS on every table, ≥1 policy each, no anon writes, read-only categories, counts view, column grants) (`npm run test:db`).
+- **App:** **37 suites, 272 tests** — auth errors, validation, redirects, provider session restore/sign-out (including cache clearing), screens, the guard, feed/card/detail rendering, filters, empty/error/offline states, pagination mapping, feed caching, the authoring schema/form/screens, author-only detail actions, likes/bookmarks (optimistic success + rollback, Saved list, the Visitor → sign-in pending flow), the Profile tab (summary, initials, stats, name save/rollback, My content, sign-out), the guest escape from sign-in, and the Phase 07 Sentry guard/scrubber, contrast (with palette-mirror check), tap-target, and performance helpers (`npm test`, Jest + RNTL 14).
 
 "Done" means `format:check`, `lint`, `typecheck`, `npm test`, `test:db` where the database changed, and the bundle checks actually ran and passed — never claimed. RNTL 14's `render`, `renderHook`, `fireEvent`, and `act` are async; await them.
 

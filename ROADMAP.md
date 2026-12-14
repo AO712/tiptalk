@@ -25,7 +25,9 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 
 **Phase 05 is complete** (2026-12-13) — optimistic likes and bookmarks on cards and detail, a Saved tab, and a signed-out → sign-in → auto-complete flow; 213 app tests. No database change (the likes/bookmarks schema and RLS already existed). See [ADR 0006](docs/adr/0006-engagement-server-state.md) and [specs/05-engagement.md](specs/05-engagement.md).
 
-**Phase 06 is complete** (2026-12-15) — a self-only Profile tab with initials, join date, published/likes-received counts, inline name editing, the moved My content list, and sign-out that clears the query cache and returns to the public feed; 239 app tests. No database change (likes received is an on-read aggregate over `tip_like_counts`). See [ADR 0007](docs/adr/0007-profile-stats-and-signout.md) and [specs/06-profile.md](specs/06-profile.md).
+**Phase 06 is complete** (2026-12-15) - a self-only Profile tab with initials, join date, published/likes-received counts, inline name editing, the moved My content list, and sign-out that clears the query cache and returns to the public feed; 239 app tests. No database change (likes received is an on-read aggregate over `tip_like_counts`). See [ADR 0007](docs/adr/0007-profile-stats-and-signout.md) and [specs/06-profile.md](specs/06-profile.md).
+
+**Phase 07 is complete** (2026-12-15) - hardening & release readiness: Sentry crash reporting (DSN-guarded, PII scrubbed, source maps wired), dev-only performance marks, an accessibility pass (labels + 44pt targets, accent darkened to `#C2410C` for WCAG AA), a live RLS audit (`docs/rls-audit.md`, 15 pgTAP assertions), seven Maestro flows, `eas.json` + `com.tiptalk.app` identifiers, and store/checklist docs. 37 suites · 272 app tests; 9 files · 125 DB assertions. Three hardstops fired and are recorded, not faked: the Sentry live event (no DSN), the Maestro run (no device tooling on this machine), and EAS builds (no account). See [specs/07-hardening.md](specs/07-hardening.md) and [docs/phase-7-summary.md](docs/phase-7-summary.md).
 
 ## Phases
 
@@ -38,7 +40,7 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 | 04 | Authoring tips & guides | done | yes | [specs/04-authoring.md](specs/04-authoring.md) |
 | 05 | Likes & bookmarks | done | yes | [specs/05-engagement.md](specs/05-engagement.md) |
 | 06 | Profile & my content | done | yes | [specs/06-profile.md](specs/06-profile.md) |
-| 07 | Hardening & release | planned | no | [specs/07-hardening.md](specs/07-hardening.md) |
+| 07 | Hardening & release | done | no | [specs/07-hardening.md](specs/07-hardening.md) |
 
 ## MVP boundary
 
