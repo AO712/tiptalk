@@ -53,6 +53,24 @@ test("returns to the route that asked for sign-in", async () => {
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/onboarding"));
 });
 
+test("lets a Visitor keep browsing without entering credentials", async () => {
+  await render(<SignInScreen />);
+
+  await fireEvent.press(screen.getByRole("button", { name: "Continue as a guest" }));
+
+  expect(signIn).not.toHaveBeenCalled();
+  expect(router.replace).toHaveBeenCalledWith("/");
+});
+
+test("a guest returns to the public item that asked for sign-in", async () => {
+  (useLocalSearchParams as jest.Mock).mockReturnValue({ next: "/tip/f-1" });
+
+  await render(<SignInScreen />);
+  await fireEvent.press(screen.getByRole("button", { name: "Continue as a guest" }));
+
+  expect(router.replace).toHaveBeenCalledWith("/tip/f-1");
+});
+
 test("shows readable copy when credentials are wrong", async () => {
   signIn.mockRejectedValue({ code: "invalid_credentials", message: "Invalid login credentials" });
 

@@ -4,6 +4,7 @@ import { Pressable, View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
+import { TextButton } from "@/components/ui/text-button";
 import { TextField } from "@/components/ui/text-field";
 import { useAuth } from "@/features/auth/auth-provider";
 import { authErrorMessage } from "@/features/auth/errors";
@@ -86,6 +87,16 @@ export default function SignInScreen() {
             </AppText>
           </AppText>
         </Pressable>
+      </View>
+
+      {/* Browsing is public. A Visitor can leave this screen without an
+          account and still read every Tip and Guide. */}
+      <View className="items-center border-t border-border pt-4">
+        <TextButton
+          label="Continue as a guest"
+          tone="muted"
+          onPress={() => router.replace(next ?? "/")}
+        />
       </View>
     </AuthShell>
   );
