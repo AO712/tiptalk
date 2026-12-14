@@ -16,7 +16,7 @@ A community mobile app for sharing practical Tips and Guides. Public browsing; M
 | Styling | NativeWind **4.2.7** + Tailwind tokens in `tailwind.config.js` |
 | Backend | Supabase (`@supabase/supabase-js`), hosted Postgres 17, public key only, RLS on every table, generated types |
 | Server state | TanStack Query — installed in Phase 03 |
-| Forms / validation | React Hook Form + Zod — **Phase 04**, not installed yet |
+| Forms / validation | React Hook Form + Zod — installed in Phase 04 |
 | Icons | lucide-react-native (+ react-native-svg) — installed in Phase 03 |
 | Tests | pgTAP policy tests for the database (`npm run test:db`, Dockerless); Jest + React Native Testing Library from **Phase 02** |
 | E2E | Maestro — **Phase 07**, none yet |
@@ -79,7 +79,7 @@ Git is installed at `C:\Program Files\Git\cmd` on this machine; add it to PATH i
 Two executable layers:
 
 - **Database:** **8 files, 110 assertions** — schema, visitor access, member ownership, constraints/cascades, the profile trigger, profile self-repair, the counts view + feed indexes, and authoring under RLS (publish, edit, replace Steps, cross-member rejection, cascade) (`npm run test:db`).
-- **App:** **28 suites, 213 tests** — auth errors, validation, redirects, provider session restore/sign-out, screens, the guard, feed/card/detail rendering, filters, empty/error/offline states, pagination mapping, feed caching, the authoring schema/form/screens, author-only detail actions, and likes/bookmarks (optimistic success + rollback, Saved list, and the Visitor → sign-in pending flow) (`npm test`, Jest + RNTL 14).
+- **App:** **33 suites, 239 tests** — auth errors, validation, redirects, provider session restore/sign-out (including cache clearing), screens, the guard, feed/card/detail rendering, filters, empty/error/offline states, pagination mapping, feed caching, the authoring schema/form/screens, author-only detail actions, likes/bookmarks (optimistic success + rollback, Saved list, the Visitor → sign-in pending flow), the Profile tab (summary, initials, stats, name save/rollback, My content, sign-out), and the guest escape from sign-in (`npm test`, Jest + RNTL 14).
 
 "Done" means `format:check`, `lint`, `typecheck`, `npm test`, `test:db` where the database changed, and the bundle checks actually ran and passed — never claimed. RNTL 14's `render`, `renderHook`, `fireEvent`, and `act` are async; await them.
 

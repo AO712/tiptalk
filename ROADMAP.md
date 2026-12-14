@@ -25,6 +25,8 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 
 **Phase 05 is complete** (2026-12-13) — optimistic likes and bookmarks on cards and detail, a Saved tab, and a signed-out → sign-in → auto-complete flow; 213 app tests. No database change (the likes/bookmarks schema and RLS already existed). See [ADR 0006](docs/adr/0006-engagement-server-state.md) and [specs/05-engagement.md](specs/05-engagement.md).
 
+**Phase 06 is complete** (2026-12-15) — a self-only Profile tab with initials, join date, published/likes-received counts, inline name editing, the moved My content list, and sign-out that clears the query cache and returns to the public feed; 239 app tests. No database change (likes received is an on-read aggregate over `tip_like_counts`). See [ADR 0007](docs/adr/0007-profile-stats-and-signout.md) and [specs/06-profile.md](specs/06-profile.md).
+
 ## Phases
 
 | Phase | Name | Status | In MVP | Spec |
@@ -35,7 +37,7 @@ The Phase 00 spec records the foundation gap; phases 01–07 are the forward pro
 | 03 | Public browsing | done | yes | [specs/03-browsing.md](specs/03-browsing.md) |
 | 04 | Authoring tips & guides | done | yes | [specs/04-authoring.md](specs/04-authoring.md) |
 | 05 | Likes & bookmarks | done | yes | [specs/05-engagement.md](specs/05-engagement.md) |
-| 06 | Profile & my content | planned | yes | [specs/06-profile.md](specs/06-profile.md) |
+| 06 | Profile & my content | done | yes | [specs/06-profile.md](specs/06-profile.md) |
 | 07 | Hardening & release | planned | no | [specs/07-hardening.md](specs/07-hardening.md) |
 
 ## MVP boundary
@@ -79,7 +81,7 @@ Carried as `[OPEN: ...]` markers in the phase specs and raised when that phase s
 - ~~Feed ordering.~~ **Decided:** newest first (`created_at desc, id desc`), no ranking.
 - ~~Images on tips/guides~~ — **deferred by Phase 04:** no `image_url`, bucket, or picker in the MVP; a later phase with a secured bucket.
 - ~~Drafts before publishing~~ — **decided in Phase 04:** none; publishing is immediate and row existence means published.
-- Public profiles (viewing other Members) — Phase 06.
+- ~~Public profiles (viewing other Members)~~ — **deferred by Phase 06:** the Profile tab is self-only; author names stay plain text.
 
 ## Unplanned ideas
 
