@@ -1,0 +1,8 @@
+appId: com.tiptalk.app
+name: Sign in as a seeded Member
+---
+- runFlow: ../shared/sign-in.yaml
+- tapOn: "Profile"
+- assertVisible: "Maya Chen"
+- assertVisible: "My content"
+- assertVisible: "Sign out"

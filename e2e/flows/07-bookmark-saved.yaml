@@ -1,0 +1,16 @@
+appId: com.tiptalk.app
+name: Bookmark a tip and find it in Saved
+---
+- runFlow: ../shared/sign-in.yaml
+- tapOn: "Save Freeze ginger before grating"
+- assertVisible:
+    text: "Save Freeze ginger before grating"
+    selected: true
+- tapOn: "Saved"
+- assertVisible: "Freeze ginger before grating"
+- tapOn: "Freeze ginger before grating"
+# Toggle the bookmark off from detail so the seeded state stays stable.
+- tapOn: "Save"
+- assertVisible:
+    text: "Save"
+    selected: false

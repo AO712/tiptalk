@@ -1,0 +1,14 @@
+# Shared: start from a clean install and sign in as the seeded demo Member.
+# Requires `npm run db:seed` to have run against the environment under test.
+appId: com.tiptalk.app
+---
+- launchApp:
+    clearState: true
+- tapOn: "Sign in"
+- tapOn: "Email"
+- inputText: "maya@tiptalk.test"
+- tapOn: "Password"
+- inputText: "tiptalk-demo"
+- hideKeyboard
+- tapOn: "Sign in"
+- assertVisible: "Tip Talk"

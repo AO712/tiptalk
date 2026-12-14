@@ -1,0 +1,6 @@
+# Maestro entry point. Flows live in `flows/` and share the sign-in subflow.
+flows:
+  - "flows/*.yaml"
+
+executionOrder:
+  continueOnFailure: false

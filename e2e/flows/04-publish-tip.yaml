@@ -1,0 +1,18 @@
+appId: com.tiptalk.app
+name: Publish a Tip
+---
+- runFlow: ../shared/sign-in.yaml
+- tapOn: "Create"
+- tapOn: "Title"
+- inputText: "Maestro espresso tip"
+- tapOn: "Body"
+- inputText: "Add a pinch of salt to the grounds before brewing."
+- tapOn: "Cooking"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Publish tip"
+    direction: DOWN
+- tapOn: "Publish tip"
+- assertVisible: "Maestro espresso tip"
+- assertVisible: "By Maya Chen"
+- assertVisible: "Like"

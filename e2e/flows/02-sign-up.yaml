@@ -1,0 +1,18 @@
+appId: com.tiptalk.app
+name: Sign up from the sign-in screen
+---
+- launchApp:
+    clearState: true
+- tapOn: "Sign in"
+- tapOn: "New here? Create an account"
+- tapOn: "Display name"
+- inputText: "Maestro Visitor"
+- tapOn: "Email"
+- inputText: "${MAESTRO_EMAIL}"
+- tapOn: "Password"
+- inputText: "tiptalk-demo-2"
+- hideKeyboard
+- tapOn: "Create account"
+# Hosted email delivery is not configured yet (Phase 02 AC1), so the flow ends
+# at the confirmation screen instead of confirming the address.
+- assertVisible: "Check your inbox"

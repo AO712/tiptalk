@@ -1,0 +1,47 @@
+name: E2E
+
+# Deliberately not on every push: it needs a seeded staging database, a preview
+# build, and an Android device. Enable by setting the repository variable
+# E2E_ENABLED=true and the secrets listed in e2e/README.md.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1"
+
+jobs:
+  maestro:
+    name: Maestro flows against staging
+    if: ${{ vars.E2E_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Seed the staging database
+        run: npm run db:seed
+        env:
+          SUPABASE_DB_URL: ${{ secrets.E2E_SUPABASE_DB_URL }}
+      - name: Download the preview build
+        run: curl -fL "$E2E_APK_URL" -o app.apk
+        env:
+          E2E_APK_URL: ${{ secrets.E2E_APK_URL }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            adb install -r app.apk
+            curl -Ls "https://get.maestro.mobile.dev" | bash
+            export PATH="$PATH:$HOME/.maestro/bin"
+            maestro test e2e/flows

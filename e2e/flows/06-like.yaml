@@ -1,0 +1,13 @@
+appId: com.tiptalk.app
+name: Like a tip
+---
+- runFlow: ../shared/sign-in.yaml
+- tapOn: "Like Freeze ginger before grating"
+- assertVisible:
+    text: "Like Freeze ginger before grating"
+    selected: true
+# Undo so the seeded environment is unchanged for the next run.
+- tapOn: "Like Freeze ginger before grating"
+- assertVisible:
+    text: "Like Freeze ginger before grating"
+    selected: false

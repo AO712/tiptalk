@@ -1,0 +1,11 @@
+appId: com.tiptalk.app
+name: Sign out from the Profile tab
+---
+- runFlow: ../shared/sign-in.yaml
+- tapOn: "Profile"
+- assertVisible: "Maya Chen"
+- tapOn: "Sign out"
+- assertVisible: "Sign out of Tip Talk?"
+- tapOn: "Sign out"
+- assertVisible: "Tip Talk"
+- assertVisible: "Sign in"

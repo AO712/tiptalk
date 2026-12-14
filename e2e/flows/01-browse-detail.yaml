@@ -1,0 +1,15 @@
+appId: com.tiptalk.app
+name: Browse the public feed and open a tip
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Tip Talk"
+- assertVisible: "Small tips. Big difference."
+- assertVisible: "Freeze ginger before grating"
+- tapOn: "Freeze ginger before grating"
+- assertVisible: "Freeze ginger before grating"
+- assertVisible: ".*Cooking.*"
+- assertVisible: "Like"
+- assertVisible: "Save"
+- tapOn: "Back"
+- assertVisible: "Tip Talk"

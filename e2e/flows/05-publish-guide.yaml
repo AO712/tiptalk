@@ -1,0 +1,26 @@
+appId: com.tiptalk.app
+name: Publish a Guide with Steps
+---
+- runFlow: ../shared/sign-in.yaml
+- tapOn: "Create"
+- tapOn: "Guide"
+- tapOn: "Title"
+- inputText: "Maestro guide to crisp toast"
+- tapOn: "Body"
+- inputText: "Three steps that keep the middle from going soft."
+- tapOn: "Technology"
+- tapOn: "Step 1"
+- inputText: "Toast on a rack, not a tray."
+- tapOn: "Add step"
+- tapOn: "Step 2"
+- inputText: "Flip once, halfway through."
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Publish guide"
+    direction: DOWN
+- tapOn: "Publish guide"
+- assertVisible: "Maestro guide to crisp toast"
+- scrollUntilVisible:
+    element: "Steps"
+    direction: DOWN
+- assertVisible: "Steps"
