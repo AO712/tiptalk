@@ -38,14 +38,7 @@
         }
       ],
       "expo-image",
-      "expo-secure-store",
-      [
-        "@sentry/react-native",
-        {
-          "organization": "tiptalk",
-          "project": "tiptalk"
-        }
-      ]
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

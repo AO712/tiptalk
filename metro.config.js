@@ -1,8 +1,9 @@
+const { getDefaultConfig } = require("expo/metro-config");
 const { withNativeWind } = require("nativewind/metro");
-const { getSentryExpoConfig } = require("@sentry/react-native/metro");
 
-// Sentry's config adds debug IDs to bundles and source maps; the NativeWind
-// wrapper stays outermost so the CSS pipeline is untouched.
-const config = getSentryExpoConfig(__dirname);
+// Sentry's `getSentryExpoConfig` is intentionally omitted for now: crash
+// reporting is DSN-guarded and not enabled. Re-add it (plus the
+// `@sentry/react-native` app.json plugin) when Sentry is turned on.
+const config = getDefaultConfig(__dirname);
 
 module.exports = withNativeWind(config, { input: "./global.css" });
