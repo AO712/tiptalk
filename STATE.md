@@ -27,7 +27,7 @@ Last updated: 2026-12-15 · Branch: main (Phase 07 uncommitted; `HEAD` = `origin
 ## Next steps
 
 1. **Commit Phase 07** (human's call): stage everything except `docs/dump.md`, phase-scoped message(s), then push `main`.
-2. **Unblock the three hardstops, in order of value:** (a) add `EXPO_PUBLIC_SENTRY_DSN`, open Profile in a dev build, tap **Send test error**, confirm the issue has a stack trace and no PII; (b) `eas login` / `eas init`, then cut development and preview builds; (c) install Maestro CLI + `adb`, enable USB debugging on the phone, install a preview build, run `maestro test e2e/flows` against freshly seeded staging.
+2. **Unblock the three hardstops, in order of value:** (a) add `EXPO_PUBLIC_SENTRY_DSN`, open Profile in a dev build, tap **Send test error**, confirm the issue has a stack trace and no PII; (b) set EAS env vars and cut development and preview builds — **EAS login and project link are done** (account `ao712`, projectId `9eef060f-…`); (c) install Maestro CLI + `adb`, enable USB debugging on the phone, install a preview build, run `maestro test e2e/flows` against freshly seeded staging.
 3. **Device passes:** performance run and screen-reader pass per the procedures in `docs/release.md`.
 4. **Production Supabase dashboard steps:** backups, key restriction, SMTP + email templates (also closes Phase 02 AC1/AC5), rate limits.
 5. **Rotate the hosted DB password** (leaked 2026-12-12); update `.env.supabase.local`.
@@ -37,7 +37,7 @@ Last updated: 2026-12-15 · Branch: main (Phase 07 uncommitted; `HEAD` = `origin
 
 - **Sentry live event:** pending a DSN (Phase 07 hardstop).
 - **Maestro run:** no `adb`, no Maestro CLI, no Android SDK on this machine; a physical phone is available (Phase 07 hardstop).
-- **EAS builds/submission:** pending `eas login` / `eas init` and store accounts (Phase 07 hardstop).
+- **EAS builds/submission:** project linked (`@ao712/tiptalk`, projectId `9eef060f-…`); builds pending env vars + a build run, submission pending store accounts (Phase 07 hardstop).
 - **Email delivery:** hosted project returns `429 over_email_send_rate_limit`; Phase 02 AC1/AC5 stay open until SMTP is configured.
 - **Security:** rotate the database password (leaked 2026-12-12, absent from git).
 - No Docker: use `npm run test:db` (CLI 2.109.0 needs `--db-url=`). No Android SDK / iOS simulator; device checks are Expo Go / web.

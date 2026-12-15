@@ -11,7 +11,7 @@ test:db`, `expo export --platform web`).
 | --- | --- |
 | Crash reporting code | Guarded, tested, wired into the root layout |
 | A live Sentry event | **Pending a DSN** (add `EXPO_PUBLIC_SENTRY_DSN`) |
-| EAS project / builds | **Pending `eas login` + `eas init`** |
+| EAS project / builds | Project linked (`@ao712/tiptalk`); **builds pending env vars + a run** |
 | Maestro flows | Written; **run pending** on a device with a preview build |
 | Accessibility pass | Done for feed, detail, forms, profile; labels + 44pt targets tested |
 | Contrast | Done; palette meets WCAG AA (accent darkened to `#C2410C`) |
@@ -31,13 +31,14 @@ test:db`, `expo export --platform web`).
 
 ## One-time setup
 
-1. **Expo account and project**
+1. **Expo account and project** — done (account `ao712`, project `@ao712/tiptalk`,
+   projectId `9eef060f-d0f2-4f02-a2f3-65a618f93f49` already written to `app.json`).
+   Bundle IDs are `com.tiptalk.app` for both platforms. To relink on another
+   machine:
    ```bash
    npx eas-cli@latest login
    npx eas-cli@latest init    # writes expo.extra.eas.projectId into app.json
    ```
-   Owner: the account that will hold the builds. Bundle IDs are already
-   `com.tiptalk.app` for both platforms.
 2. **EAS environment variables** (Project → Environment variables). Create the
    same set for `development`, `preview`, and `production`:
    - `EXPO_PUBLIC_SUPABASE_URL`
